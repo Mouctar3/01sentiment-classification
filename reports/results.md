@@ -39,7 +39,9 @@ Aucune erreur dans les sorties enregistrées du notebook.
 
 ## 2.2 — Compréhension de la structure des données
 
-Avec Pandas **3.1.1**, `df.info()` confirme **14 640 lignes et 15 colonnes** et indique une utilisation mémoire de **1,7 Mo**. Les types affichés par `df.dtypes`, les sélections de colonnes et les nombres de valeurs non nulles sont récapitulés ci-dessous.
+`df.info()` confirme **14 640 lignes et 15 colonnes**. Avec Pandas 3.1.1 et le stockage Python des chaînes, `df.info()` affiche **1,7 Mo** et `df.info(memory_usage="deep")` affiche **9,9 Mo** en tenant compte du contenu des chaînes. La valeur de **4,4 Mo** observée dans un autre environnement est compatible avec le stockage des chaînes via PyArrow. Cette configuration reste à confirmer pour l’exécution concernée.
+
+Les types affichés par `df.dtypes`, les sélections de colonnes et les nombres de valeurs non nulles sont récapitulés ci-dessous.
 
 | Colonne | Type Pandas | Valeurs non nulles |
 | --- | --- | ---: |
