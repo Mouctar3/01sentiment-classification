@@ -87,3 +87,37 @@ Les types informatiques correspondent aux types Pandas observés à la lecture d
 | `user_timezone` | `str` | Catégorie nominale de fuseau horaire déclaré | Métadonnée | Décrire la répartition par fuseau horaire déclaré. Exclu de X. |
 
 La sélection prévue est **X = `text`** et **y = `airline_sentiment`**. La sélection est documentée ici. Le DataFrame conserve ses 15 colonnes originales et aucune transformation n’est appliquée.
+
+### 2.4.1 — Valeurs manquantes
+
+Les taux par colonne sont calculés sur les 14 640 lignes. Le tableau est trié par taux décroissant.
+
+| Colonne | Effectif total | Valeurs manquantes | Taux (%) |
+| --- | ---: | ---: | ---: |
+| `negativereason_gold` | 14 640 | 14 608 | 99,78 |
+| `airline_sentiment_gold` | 14 640 | 14 600 | 99,73 |
+| `tweet_coord` | 14 640 | 13 621 | 93,04 |
+| `negativereason` | 14 640 | 5 462 | 37,31 |
+| `user_timezone` | 14 640 | 4 820 | 32,92 |
+| `tweet_location` | 14 640 | 4 733 | 32,33 |
+| `negativereason_confidence` | 14 640 | 4 118 | 28,13 |
+| `tweet_id` | 14 640 | 0 | 0,00 |
+| `airline_sentiment` | 14 640 | 0 | 0,00 |
+| `airline_sentiment_confidence` | 14 640 | 0 | 0,00 |
+| `airline` | 14 640 | 0 | 0,00 |
+| `name` | 14 640 | 0 | 0,00 |
+| `retweet_count` | 14 640 | 0 | 0,00 |
+| `text` | 14 640 | 0 | 0,00 |
+| `tweet_created` | 14 640 | 0 | 0,00 |
+
+Pour `negativereason`, le taux est calculé au sein de chaque classe de sentiment.
+
+| Sentiment | Effectif total | Valeurs manquantes | Taux (%) |
+| --- | ---: | ---: | ---: |
+| `negative` | 9 178 | 0 | 0,00 |
+| `neutral` | 3 099 | 3 099 | 100,00 |
+| `positive` | 2 363 | 2 363 | 100,00 |
+
+Aucune valeur manquante dans `text` ni dans `airline_sentiment`. `negativereason` est absent pour tous les tweets neutres et positifs et est renseigné pour les **9 178 tweets négatifs**. La présence du motif renseigne donc sur le sentiment et confirme le risque de fuite documenté en section 2.3.
+
+Aucune valeur n’a été supprimée ni remplacée.
