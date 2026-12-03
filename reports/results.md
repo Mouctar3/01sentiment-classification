@@ -121,3 +121,17 @@ Pour `negativereason`, le taux est calculé au sein de chaque classe de sentimen
 Aucune valeur manquante dans `text` ni dans `airline_sentiment`. `negativereason` est absent pour tous les tweets neutres et positifs et est renseigné pour les **9 178 tweets négatifs**. La présence du motif renseigne donc sur le sentiment et confirme le risque de fuite documenté en section 2.3.
 
 Aucune valeur n’a été supprimée ni remplacée.
+
+### 2.4.2 — Analyse des doublons
+
+Les doublons complets coïncident sur toutes les colonnes. Les textes sont comparés tels qu’ils figurent dans le CSV. Pour chaque critère, les occurrences excédentaires comptent les lignes au-delà de la première dans chaque groupe. Les observations en groupe incluent aussi la première ligne. Les deux taux sont calculés sur les 14 640 lignes.
+
+| Critère | Occurrences excédentaires | Taux (%) | Observations en groupe | Taux (%) |
+| --- | ---: | ---: | ---: | ---: |
+| Lignes complètes | 36 | 0,25 | 72 | 0,49 |
+| Textes strictement identiques | 213 | 1,45 | 400 | 2,73 |
+| Couples `text` et `airline_sentiment` | 188 | 1,28 | 354 | 2,42 |
+
+Parmi les **14 427 textes distincts**, **25** sont associés à plusieurs sentiments, soit **0,17 %**.
+
+Le notebook contient un graphique comparatif des taux par critère. L’analyse a été réalisée sans modifier les données ni prendre de décision de nettoyage.
