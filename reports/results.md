@@ -61,3 +61,27 @@ Avec Pandas **3.1.1**, `df.info()` confirme **14 640 lignes et 15 colonnes** et 
 
 - `df.select_dtypes(include="number")` sélectionne **4 colonnes numériques**, dont deux de type `int64` et deux de type `float64`. Le champ `tweet_id` est stocké comme un entier et sert d’identifiant.
 - `df.select_dtypes(include=["object", "string", "category"])` sélectionne **11 colonnes**, toutes de type `str`. Aucune colonne n’a le type `category`.
+
+## 2.3 — Dictionnaire des variables
+
+Les types informatiques correspondent aux types Pandas observés à la lecture du CSV.
+
+| Variable | Type informatique | Nature | Rôle | Utilisation prévue |
+| --- | --- | --- | --- | --- |
+| `tweet_id` | `int64` | Identifiant de tweet | Identifiant | Repérer un tweet dans les données sources. Exclu de X. |
+| `airline_sentiment` | `str` | Catégorie nominale de sentiment | Cible (y) | Prédire la classe de sentiment et évaluer les prédictions. |
+| `airline_sentiment_confidence` | `float64` | Score de confiance de l’annotation de sentiment | Risque de fuite | Exclure de X, car le score renseigne sur l’annotation de la cible. |
+| `negativereason` | `str` | Catégorie nominale de motif négatif | Risque de fuite | Exclure de X, car le motif et sa présence peuvent révéler un sentiment négatif. |
+| `negativereason_confidence` | `float64` | Score de confiance de l’annotation du motif négatif | Risque de fuite | Exclure de X, car le score et sa présence peuvent renseigner sur l’annotation d’un sentiment négatif. |
+| `airline` | `str` | Catégorie nominale de compagnie aérienne | Métadonnée | Décrire la répartition des tweets par compagnie. Exclue de X. |
+| `airline_sentiment_gold` | `str` | Catégorie nominale de sentiment de référence | Risque de fuite | Exclure de X, car l’annotation de référence peut révéler directement la classe cible. |
+| `name` | `str` | Nom de compte | Identifiant | Repérer les tweets associés au même compte. Exclu de X. |
+| `negativereason_gold` | `str` | Catégorie nominale de motif négatif de référence | Risque de fuite | Exclure de X, car le motif de référence peut révéler un sentiment négatif. |
+| `retweet_count` | `int64` | Comptage discret de retweets | Métadonnée | Décrire l’engagement associé aux tweets. Exclu de X. |
+| `text` | `str` | Texte libre du tweet | Variable explicative (X) | Fournir l’unique entrée du modèle de classification. |
+| `tweet_coord` | `str` | Coordonnées géographiques stockées sous forme de texte | Métadonnée | Décrire la disponibilité des coordonnées. Exclues de X. |
+| `tweet_created` | `str` | Horodatage stocké sous forme de texte | Métadonnée | Documenter le contexte temporel de publication. Exclu de X. |
+| `tweet_location` | `str` | Localisation déclarée en texte libre | Métadonnée | Décrire la couverture géographique déclarée. Exclue de X. |
+| `user_timezone` | `str` | Catégorie nominale de fuseau horaire déclaré | Métadonnée | Décrire la répartition par fuseau horaire déclaré. Exclu de X. |
+
+La sélection prévue est **X = `text`** et **y = `airline_sentiment`**. La sélection est documentée ici. Le DataFrame conserve ses 15 colonnes originales et aucune transformation n’est appliquée.
