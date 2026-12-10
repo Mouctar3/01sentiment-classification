@@ -572,3 +572,91 @@ Les effectifs comptent les lignes du corpus. Les pourcentages sont calculés à 
 Le tableau croisé est calculé avec `pd.crosstab()`. Les totaux par compagnie et par sentiment correspondent aux effectifs observés dans les colonnes source. Les deux marges totalisent **14 640 lignes**. Les parts de chaque compagnie totalisent **100 %** avant arrondi. La ligne « Total » utilise les 14 640 lignes comme dénominateur.
 
 Le notebook contient une carte thermique annotée, des barres empilées à 100 % et un classement graphique des taux négatifs avec le nombre de lignes négatives et le total de chaque compagnie.
+
+**Conclusion scientifique**
+
+Dans le corpus observé, `negative` est le sentiment le plus fréquent pour les six compagnies. Sa part varie de 35,91 % pour Virgin America (181 sur 504) à 77,69 % pour US Airways (2 263 sur 2 913), soit un écart de 41,78 points. Le sentiment négatif reste sous 50 % chez Virgin America, Delta et Southwest. Être en tête des trois catégories correspond alors à une pluralité.
+
+Ces proportions décrivent les tweets collectés et annotés. Les effectifs par compagnie varient de 504 à 3 822 lignes, et le corpus peut sélectionner différemment les usagers, les périodes et les situations de service. Les écarts observés ne permettent pas d’attribuer un effet causal à la compagnie ni d’établir un classement de satisfaction des passagers. Un classifieur pourrait apprendre à associer un nom de compagnie ou un identifiant de compte à la fréquence des sentiments observée dans le corpus.
+
+**Recommandations**
+
+- Rapporter les taux et leurs dénominateurs par compagnie. Pour une comparaison de satisfaction, vérifier la couverture temporelle et le mode de collecte, puis utiliser une population de référence adaptée.
+- Conserver le partitionnement par groupes de textes et d’identifiants. Comparer les performances par compagnie et, si la généralisation à des compagnies absentes de l’entraînement fait partie de l’objectif, réaliser une évaluation qui réserve une compagnie entière.
+- Comparer les performances avec et sans masquage des noms et comptes des compagnies dans une copie de travail. Utiliser ces écarts pour examiner les raccourcis liés à l’identité de la compagnie.
+
+### 2.6.2 — Relation entre compagnie aérienne et motifs négatifs
+
+Le tableau croisé porte sur les seules lignes de sentiment `negative`. Pour chaque compagnie, le dénominateur est le nombre total de lignes négatives. Les trois premiers motifs sont classés par effectif. En cas d’égalité, l’ordre global des motifs départage les rangs. Les parts par motif se comparent en points de pourcentage entre compagnies.
+
+La catégorie `Can't Tell` indique qu’aucun motif précis n’a été attribué. Elle est incluse dans les totaux et dans le classement complet. Un second classement l’écarte de la liste des motifs classés et conserve le même dénominateur, pour garder des taux comparables.
+
+**Effectifs et parts par compagnie**
+
+Chaque cellule de motif indique l’effectif et la part parmi les lignes négatives de la compagnie. La ligne « Total » utilise l’ensemble des **9 178 lignes négatives**. Les totaux par compagnie et par motif concordent avec les effectifs observés. Aucune de ces lignes n’a de compagnie ou de motif manquant. Les parts totalisent 100 % par compagnie avant arrondi.
+
+| Compagnie | Customer Service Issue | Late Flight | Can't Tell | Cancelled Flight | Lost Luggage | Bad Flight | Flight Booking Problems | Flight Attendant Complaints | longlines | Damaged Luggage | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| American | 768 (39,18 %) | 249 (12,70 %) | 198 (10,10 %) | 246 (12,55 %) | 149 (7,60 %) | 87 (4,44 %) | 130 (6,63 %) | 87 (4,44 %) | 34 (1,73 %) | 12 (0,61 %) | 1 960 |
+| Delta | 199 (20,84 %) | 269 (28,17 %) | 186 (19,48 %) | 51 (5,34 %) | 57 (5,97 %) | 64 (6,70 %) | 44 (4,61 %) | 60 (6,28 %) | 14 (1,47 %) | 11 (1,15 %) | 955 |
+| Southwest | 391 (32,97 %) | 152 (12,82 %) | 159 (13,41 %) | 162 (13,66 %) | 90 (7,59 %) | 90 (7,59 %) | 61 (5,14 %) | 38 (3,20 %) | 29 (2,45 %) | 14 (1,18 %) | 1 186 |
+| US Airways | 811 (35,84 %) | 453 (20,02 %) | 246 (10,87 %) | 189 (8,35 %) | 154 (6,81 %) | 104 (4,60 %) | 122 (5,39 %) | 123 (5,44 %) | 50 (2,21 %) | 11 (0,49 %) | 2 263 |
+| United | 681 (25,86 %) | 525 (19,94 %) | 379 (14,39 %) | 181 (6,87 %) | 269 (10,22 %) | 216 (8,20 %) | 144 (5,47 %) | 168 (6,38 %) | 48 (1,82 %) | 22 (0,84 %) | 2 633 |
+| Virgin America | 60 (33,15 %) | 17 (9,39 %) | 22 (12,15 %) | 18 (9,94 %) | 5 (2,76 %) | 19 (10,50 %) | 28 (15,47 %) | 5 (2,76 %) | 3 (1,66 %) | 4 (2,21 %) | 181 |
+| Total | 2 910 (31,71 %) | 1 665 (18,14 %) | 1 190 (12,97 %) | 847 (9,23 %) | 724 (7,89 %) | 580 (6,32 %) | 529 (5,76 %) | 481 (5,24 %) | 178 (1,94 %) | 74 (0,81 %) | 9 178 |
+
+**Trois premiers motifs par compagnie**
+
+| Compagnie | 1er motif | 2e motif | 3e motif |
+| --- | --- | --- | --- |
+| American | Customer Service Issue (768 · 39,18 %) | Late Flight (249 · 12,70 %) | Cancelled Flight (246 · 12,55 %) |
+| Delta | Late Flight (269 · 28,17 %) | Customer Service Issue (199 · 20,84 %) | Can't Tell (186 · 19,48 %) |
+| Southwest | Customer Service Issue (391 · 32,97 %) | Cancelled Flight (162 · 13,66 %) | Can't Tell (159 · 13,41 %) |
+| US Airways | Customer Service Issue (811 · 35,84 %) | Late Flight (453 · 20,02 %) | Can't Tell (246 · 10,87 %) |
+| United | Customer Service Issue (681 · 25,86 %) | Late Flight (525 · 19,94 %) | Can't Tell (379 · 14,39 %) |
+| Virgin America | Customer Service Issue (60 · 33,15 %) | Flight Booking Problems (28 · 15,47 %) | Can't Tell (22 · 12,15 %) |
+
+**Comparaison des taux par motif**
+
+Les taux sont rapportés aux lignes négatives de chaque compagnie. L’écart est calculé avant arrondi.
+
+| Motif | Minimum (%) | Compagnie au minimum | Maximum (%) | Compagnie au maximum | Écart (points) |
+| --- | ---: | --- | ---: | --- | ---: |
+| Late Flight | 9,39 | Virgin America | 28,17 | Delta | 18,78 |
+| Customer Service Issue | 20,84 | Delta | 39,18 | American | 18,35 |
+| Flight Booking Problems | 4,61 | Delta | 15,47 | Virgin America | 10,86 |
+| Can't Tell | 10,10 | American | 19,48 | Delta | 9,37 |
+| Cancelled Flight | 5,34 | Delta | 13,66 | Southwest | 8,32 |
+| Lost Luggage | 2,76 | Virgin America | 10,22 | United | 7,45 |
+| Bad Flight | 4,44 | American | 10,50 | Virgin America | 6,06 |
+| Flight Attendant Complaints | 2,76 | Virgin America | 6,38 | United | 3,62 |
+| Damaged Luggage | 0,49 | US Airways | 2,21 | Virgin America | 1,72 |
+| longlines | 1,47 | Delta | 2,45 | Southwest | 0,98 |
+
+**Catégorie `Can't Tell`**
+
+Cette catégorie d’annotation représente **1 190 lignes (12,97 %)**. Elle mesure la part des lignes pour lesquelles aucun motif précis n’a été attribué.
+
+| Compagnie | Lignes négatives | Motif indéterminé | Part (%) |
+| --- | ---: | ---: | ---: |
+| Delta | 955 | 186 | 19,48 |
+| United | 2 633 | 379 | 14,39 |
+| Southwest | 1 186 | 159 | 13,41 |
+| Virgin America | 181 | 22 | 12,15 |
+| US Airways | 2 263 | 246 | 10,87 |
+| American | 1 960 | 198 | 10,10 |
+
+**Trois premiers motifs précis par compagnie**
+
+Les parts restent rapportées à toutes les lignes négatives de la compagnie, y compris celles dont le motif est indéterminé.
+
+| Compagnie | 1er motif | 2e motif | 3e motif |
+| --- | --- | --- | --- |
+| American | Customer Service Issue (768 · 39,18 %) | Late Flight (249 · 12,70 %) | Cancelled Flight (246 · 12,55 %) |
+| Delta | Late Flight (269 · 28,17 %) | Customer Service Issue (199 · 20,84 %) | Bad Flight (64 · 6,70 %) |
+| Southwest | Customer Service Issue (391 · 32,97 %) | Cancelled Flight (162 · 13,66 %) | Late Flight (152 · 12,82 %) |
+| US Airways | Customer Service Issue (811 · 35,84 %) | Late Flight (453 · 20,02 %) | Cancelled Flight (189 · 8,35 %) |
+| United | Customer Service Issue (681 · 25,86 %) | Late Flight (525 · 19,94 %) | Lost Luggage (269 · 10,22 %) |
+| Virgin America | Customer Service Issue (60 · 33,15 %) | Flight Booking Problems (28 · 15,47 %) | Bad Flight (19 · 10,50 %) |
+
+Le notebook contient une carte thermique des pourcentages, des barres empilées à 100 % et un graphique comparatif des trois premiers motifs par compagnie.
