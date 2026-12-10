@@ -660,3 +660,63 @@ Les parts restent rapportées à toutes les lignes négatives de la compagnie, y
 | Virgin America | Customer Service Issue (60 · 33,15 %) | Flight Booking Problems (28 · 15,47 %) | Bad Flight (19 · 10,50 %) |
 
 Le notebook contient une carte thermique des pourcentages, des barres empilées à 100 % et un graphique comparatif des trois premiers motifs par compagnie.
+
+**Conclusion scientifique**
+
+Les profils des motifs annotés diffèrent entre compagnies parmi les lignes négatives. `Customer Service Issue` arrive en tête dans cinq compagnies sur six. Chez Delta, `Late Flight` occupe le premier rang (269 sur 955, soit 28,17 %). Ce motif présente l’écart le plus marqué entre compagnies (18,78 points), suivi de `Customer Service Issue` (18,35 points). Ces taux sont conditionnels au sentiment négatif. Ils décrivent la composition des annotations dans le corpus. Une comparaison du risque réel de retard ou de problème de service nécessiterait des données rapportées au trafic et des conditions de collecte comparables.
+
+La catégorie `Can't Tell` concerne 1 190 lignes négatives (12,97 %), avec des taux allant de 10,10 % chez American à 19,48 % chez Delta. Elle décrit l’absence de motif précis dans l’annotation. Sa fréquence peut refléter le contenu des tweets, le contexte accessible et les choix d’annotation. Elle entre dans les trois premières catégories de cinq compagnies, ce qui change le troisième rang lorsqu’on examine uniquement les motifs précis.
+
+**Recommandations**
+
+- Accompagner les parts de leurs effectifs et rappeler qu’elles utilisent les lignes négatives de chaque compagnie. Accorder une attention particulière aux comparaisons fondées sur les 181 lignes négatives de Virgin America.
+- Présenter séparément le taux de `Can't Tell` et examiner des exemples par compagnie avec les consignes et le contexte disponibles. Signaler explicitement tout changement de dénominateur dans une analyse limitée aux motifs précis.
+- Utiliser les motifs dominants pour orienter l’audit des annotations, puis vérifier les écarts sur des données comparables en période et en couverture. Réserver les motifs à l’analyse descriptive et à l’audit des annotations.
+
+### 2.6.3 — Analyse temporelle des sentiments
+
+Les dates de `tweet_created` sont converties dans une série temporaire en UTC en tenant compte des décalages du CSV. Les volumes utilisent les horodatages convertis. Les proportions quotidiennes utilisent les lignes du jour dont le sentiment est dans les trois classes attendues. La distribution horaire utilise l’ensemble des horodatages convertis.
+
+Le premier et le dernier jour UTC sont signalés comme potentiellement incomplets. Les bornes des tweets observés ne renseignent pas sur le début ou la fin effective de la collecte. Une journée compte comme faible volume sous 100 lignes avec sentiment valide. À ce niveau, une seule ligne représente plus d’un point de pourcentage du dénominateur. Une journée sans observation a un effectif de zéro et un taux non défini. Les zones grisées et les astérisques indiquent les jours signalés.
+
+**Période et contrôle des dates**
+
+Les **14 640** horodatages ont été convertis en UTC. Le contrôle relève **0** valeur manquante et **0** erreur de conversion. Le premier tweet est daté du **17 février 2015 à 07:36:05 UTC**, le dernier du **24 février 2015 à 19:53:37 UTC**. Les huit dates du calendrier UTC contiennent au moins une observation.
+
+**Volumes et sentiments par jour UTC**
+
+| Jour UTC | Tweets horodatés | Sentiments valides | Negative | Neutral | Positive | Signalement |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 2015-02-17 | 953 | 953 | 552 (57,92 %) | 220 (23,08 %) | 181 (18,99 %) | Bord de période |
+| 2015-02-18 | 1 416 | 1 416 | 827 (58,40 %) | 304 (21,47 %) | 285 (20,13 %) | — |
+| 2015-02-19 | 1 298 | 1 298 | 666 (51,31 %) | 346 (26,66 %) | 286 (22,03 %) | — |
+| 2015-02-20 | 1 512 | 1 512 | 849 (56,15 %) | 383 (25,33 %) | 280 (18,52 %) | — |
+| 2015-02-21 | 1 418 | 1 418 | 901 (63,54 %) | 272 (19,18 %) | 245 (17,28 %) | — |
+| 2015-02-22 | 2 392 | 2 392 | 1 744 (72,91 %) | 367 (15,34 %) | 281 (11,75 %) | — |
+| 2015-02-23 | 3 515 | 3 515 | 2 346 (66,74 %) | 711 (20,23 %) | 458 (13,03 %) | — |
+| 2015-02-24 | 2 136 | 2 136 | 1 293 (60,53 %) | 496 (23,22 %) | 347 (16,25 %) | Bord de période |
+
+Le 17 et le 24 février sont signalés comme potentiellement incomplets. Aucune journée ne compte moins de 100 sentiments valides. La somme des volumes quotidiens est de **14 640** et égale le total des sentiments valides. Avant arrondi, les trois parts totalisent 100 % chaque jour.
+
+Le volume maximal est observé le **23 février** avec **3 515 tweets**, dont **66,74 %** négatifs. Le taux négatif maximal est observé le **22 février** avec **72,91 %** sur **2 392 tweets**. Le notebook présente côte à côte le taux négatif journalier et sa relation graphique avec le volume du jour.
+
+**Distribution horaire UTC**
+
+Les parts horaires utilisent les **14 640 horodatages**. L’heure désigne le début du créneau. Tous jours confondus, le maximum est à **17 h UTC** (1 013 tweets, 6,92 %) et le minimum à **9 h UTC** (111 tweets, 0,76 %).
+
+| Heure UTC | Effectif | Part (%) | Heure UTC | Effectif | Part (%) |
+| --- | ---: | ---: | --- | ---: | ---: |
+| 00:00 | 734 | 5,01 | 12:00 | 368 | 2,51 |
+| 01:00 | 754 | 5,15 | 13:00 | 477 | 3,26 |
+| 02:00 | 751 | 5,13 | 14:00 | 621 | 4,24 |
+| 03:00 | 675 | 4,61 | 15:00 | 776 | 5,30 |
+| 04:00 | 602 | 4,11 | 16:00 | 926 | 6,33 |
+| 05:00 | 430 | 2,94 | 17:00 | 1 013 | 6,92 |
+| 06:00 | 292 | 1,99 | 18:00 | 962 | 6,57 |
+| 07:00 | 193 | 1,32 | 19:00 | 986 | 6,73 |
+| 08:00 | 131 | 0,89 | 20:00 | 824 | 5,63 |
+| 09:00 | 111 | 0,76 | 21:00 | 900 | 6,15 |
+| 10:00 | 174 | 1,19 | 22:00 | 927 | 6,33 |
+| 11:00 | 225 | 1,54 | 23:00 | 788 | 5,38 |
+
+Le notebook contient la courbe du volume quotidien, les courbes des effectifs et des proportions des trois sentiments, la courbe du taux négatif avec son graphique de comparaison au volume, les barres horaires et la carte thermique jour–heure.
