@@ -207,3 +207,11 @@ Pour le contrôle de cohérence, un motif négatif est attendu pour `negative` e
 | `positive` | 2 363 | 0 | 0 |
 
 Le notebook contient un graphique en barres des taux d’invalidité par variable et un graphique en barres empilées des effectifs de cohérence par sentiment.
+
+**Conclusion scientifique.** Aucune valeur renseignée n’enfreint les sept règles de validité contrôlées. Les 4 118 valeurs absentes de `negativereason_confidence` (28,13 %) relèvent des données manquantes. Sur les 14 640 lignes, la présence du motif négatif correspond exactement à la classe `negative`. Cette concordance permet de retrouver la classe négative à partir de la seule présence du motif et crée un risque de fuite de la cible si cette information entre dans le modèle.
+
+**Recommandations.**
+
+- Rejouer les contrôles de domaine et de cohérence à chaque import. Comptabiliser séparément les valeurs manquantes et invalides, puis examiner les écarts à la règle sentiment–motif avant toute correction dans une copie de travail.
+- Pour la classification, limiter les entrées à `text` et utiliser `airline_sentiment` comme cible. Exclure des entrées le motif négatif, les scores de confiance, les annotations de référence et les indicateurs de présence ou d’absence dérivés de ces champs.
+- Vérifier la liste effective des entrées du pipeline et ajuster les transformations apprises sur l’entraînement uniquement, puis les appliquer à la validation et au test.
