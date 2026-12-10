@@ -215,3 +215,31 @@ Le notebook contient un graphique en barres des taux d’invalidité par variabl
 - Rejouer les contrôles de domaine et de cohérence à chaque import. Comptabiliser séparément les valeurs manquantes et invalides, puis examiner les écarts à la règle sentiment–motif avant toute correction dans une copie de travail.
 - Pour la classification, limiter les entrées à `text` et utiliser `airline_sentiment` comme cible. Exclure des entrées le motif négatif, les scores de confiance, les annotations de référence et les indicateurs de présence ou d’absence dérivés de ces champs.
 - Vérifier la liste effective des entrées du pipeline et ajuster les transformations apprises sur l’entraînement uniquement, puis les appliquer à la validation et au test.
+
+### 2.4.5 — Analyse des valeurs aberrantes
+
+L’analyse porte sur les trois variables numériques ci-dessous. Les statistiques et les taux utilisent les valeurs renseignées de chaque variable. Les valeurs manquantes sont comptabilisées séparément.
+
+| Variable | Renseignées | Manquantes | Moyenne | Écart-type | Min. | Q1 | Médiane (Q2) | Q3 | P90 | P95 | P99 | Max. |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retweet_count` | 14 640 | 0 | 0,0827 | 0,7458 | 0,0000 | 0,0000 | 0,0000 | 0,0000 | 0,0000 | 1,0000 | 1,0000 | 44,0000 |
+| `airline_sentiment_confidence` | 14 640 | 0 | 0,9002 | 0,1628 | 0,3350 | 0,6923 | 1,0000 | 1,0000 | 1,0000 | 1,0000 | 1,0000 | 1,0000 |
+| `negativereason_confidence` | 10 522 | 4 118 | 0,6383 | 0,3304 | 0,0000 | 0,3606 | 0,6706 | 1,0000 | 1,0000 | 1,0000 | 1,0000 | 1,0000 |
+
+La règle IQR signale les valeurs strictement en dehors de l’intervalle entre Q1 − 1,5 × IQR et Q3 + 1,5 × IQR.
+
+| Variable | IQR | IQR nul | Borne basse | Borne haute | Sous la borne | Au-dessus de la borne | Atypiques | Taux (%) |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retweet_count` | 0,0000 | Oui | 0,00000 | 0,00000 | 0 | 767 | 767 | 5,24 |
+| `airline_sentiment_confidence` | 0,3077 | Non | 0,23075 | 1,46155 | 0 | 0 | 0 | 0,00 |
+| `negativereason_confidence` | 0,6394 | Non | -0,59850 | 1,95910 | 0 | 0 | 0 | 0,00 |
+
+| Variable | Valeur | Effectif | Renseignées | Taux (%) |
+| --- | ---: | ---: | ---: | ---: |
+| `retweet_count` | 0 | 13 873 | 14 640 | 94,76 |
+| `airline_sentiment_confidence` | 1 | 10 445 | 14 640 | 71,35 |
+| `negativereason_confidence` | 1 | 3 436 | 10 522 | 32,66 |
+
+Pour les retweets, Q1 et Q3 valent zéro. Les bornes coïncident donc à zéro et la règle signale mécaniquement toute valeur positive. Pour les scores de confiance, les bornes théoriques peuvent sortir de l’intervalle autorisé [0, 1]. Ces seuils décrivent la distribution et ne remplacent pas les contrôles de validité de la section 2.4.4.
+
+Le notebook contient les histogrammes et les boîtes à moustaches sur l’échelle d’origine, un histogramme des retweets transformés par `log1p` pour la seule visualisation et un graphique comparatif des taux IQR qui distingue le cas où l’IQR est nul.
