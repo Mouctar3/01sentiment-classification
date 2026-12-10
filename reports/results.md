@@ -171,3 +171,5 @@ Les textes sont comparés à l’identique. Chaque identifiant répété compte 
 | Différent | Différent | 0 | 0,00 |
 
 Le notebook contient un graphique comparant les taux de répétitions excédentaires et d’observations en groupe.
+
+Le notebook contient aussi deux graphiques en anneau. Le premier répartit les **14 640 lignes** entre les **14 330** dont l’identifiant apparaît une seule fois (97,88 %) et les **310** dont l’identifiant est répété (2,12 %). Le second montre la cohérence pour chacun des **155 identifiants répétés**. Le texte et le sentiment sont identiques pour **137** groupes (88,39 %), tandis que **18** groupes (11,61 %) ont un texte identique et des sentiments différents.
