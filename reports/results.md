@@ -474,3 +474,67 @@ La priorité est **critique** quand le risque peut invalider l’évaluation, **
 Les données sont exploitables pour préparer un classifieur de sentiment à partir du texte. Les contrôles réalisés détectent zéro texte inexploitable, zéro sentiment manquant et zéro valeur renseignée hors des domaines testés. Les longueurs par sentiment et la concentration des retweets à zéro décrivent des propriétés de distribution.
 
 La validité de l’évaluation dépend d’abord des entrées et du partitionnement. La présence du motif encode l’appartenance à la classe négative, et des groupes de textes identiques ou d’identifiants répétés peuvent traverser une partition aléatoire par ligne. Les divergences sur des textes identiques, les deux égalités au score maximal et la fréquence plus élevée de scores faibles pour le neutre justifient un audit de l’annotation par sentiment et une analyse de sensibilité. Les résultats de ces contrôles doivent accompagner les futures mesures de performance.
+
+## 2.5 — Statistiques descriptives
+
+Les distributions décrivent les lignes du jeu de données actuel. Les sections 2.5.1 et 2.5.3 utilisent les 14 640 lignes. Les motifs utilisent les 9 178 lignes de sentiment négatif.
+
+### 2.5.1 — Distribution des sentiments
+
+| Sentiment | Effectif | Part (%) |
+| --- | ---: | ---: |
+| negative | 9 178 | 62,69 |
+| neutral | 3 099 | 21,17 |
+| positive | 2 363 | 16,14 |
+
+Le notebook présente les effectifs dans un diagramme en barres et les parts dans un graphique en anneau.
+
+### 2.5.2 — Déséquilibre des classes
+
+La classe majoritaire est `negative` (9 178 lignes) et la classe minoritaire `positive` (2 363 lignes). Le ratio majoritaire sur minoritaire vaut **3,88**. Prédire systématiquement `negative` donnerait une accuracy théorique de **62,69 %** sur ces 14 640 lignes. Ce calcul correspond à la part de la classe majoritaire dans le dataset actuel, sans évaluation sur un jeu de test.
+
+### 2.5.3 — Distribution des compagnies aériennes
+
+Le ratio de représentation utilise comme référence Virgin America, la compagnie la moins représentée (504 lignes). United, la plus représentée, compte **7,58 fois** autant de lignes.
+
+| Compagnie | Effectif | Part (%) | Ratio sur la moins représentée |
+| --- | ---: | ---: | ---: |
+| United | 3 822 | 26,11 | 7,58 |
+| US Airways | 2 913 | 19,90 | 5,78 |
+| American | 2 759 | 18,85 | 5,47 |
+| Southwest | 2 420 | 16,53 | 4,80 |
+| Delta | 2 222 | 15,18 | 4,41 |
+| Virgin America | 504 | 3,44 | 1,00 |
+
+### 2.5.4 — Distribution des motifs négatifs
+
+| Motif | Effectif | Part (%) |
+| --- | ---: | ---: |
+| Customer Service Issue | 2 910 | 31,71 |
+| Late Flight | 1 665 | 18,14 |
+| Can't Tell | 1 190 | 12,97 |
+| Cancelled Flight | 847 | 9,23 |
+| Lost Luggage | 724 | 7,89 |
+| Bad Flight | 580 | 6,32 |
+| Flight Booking Problems | 529 | 5,76 |
+| Flight Attendant Complaints | 481 | 5,24 |
+| longlines | 178 | 1,94 |
+| Damaged Luggage | 74 | 0,81 |
+
+Les barres horizontales du notebook affichent les effectifs et les pourcentages, dans l’ordre décroissant des effectifs.
+
+### 2.5.5 — Synthèse descriptive
+
+La part du premier motif est calculée parmi les lignes négatives. Les autres parts du tableau utilisent toutes les lignes.
+
+| Indicateur | Détail | Effectif | Part (%) | Ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Lignes analysées | Ensemble du dataset | 14 640 | 100,00 | — |
+| Sentiment majoritaire | negative | 9 178 | 62,69 | — |
+| Sentiment minoritaire | positive | 2 363 | 16,14 | — |
+| Déséquilibre des classes | negative / positive | — | — | 3,88 |
+| Compagnie la plus représentée | United | 3 822 | 26,11 | — |
+| Écart de représentation | United / Virgin America | — | — | 7,58 |
+| Motif négatif le plus fréquent | Customer Service Issue | 2 910 | 31,71 | — |
+
+Le tableau de bord du notebook réutilise les distributions des sentiments, des compagnies et des cinq motifs négatifs les plus fréquents. Il reprend aussi le ratio entre classes, le ratio entre les compagnies aux deux extrêmes et l’accuracy théorique majoritaire.
