@@ -538,3 +538,37 @@ La part du premier motif est calculée parmi les lignes négatives. Les autres p
 | Motif négatif le plus fréquent | Customer Service Issue | 2 910 | 31,71 | — |
 
 Le tableau de bord du notebook réutilise les distributions des sentiments, des compagnies et des cinq motifs négatifs les plus fréquents. Il reprend aussi le ratio entre classes, le ratio entre les compagnies aux deux extrêmes et l’accuracy théorique majoritaire.
+
+**Conclusion scientifique**
+
+La distribution des sentiments est déséquilibrée. La classe `negative` regroupe 62,69 % des lignes et compte 3,88 fois plus d’observations que la classe `positive`. Une prédiction systématiquement négative aurait donc une accuracy théorique de 62,69 % sur les lignes du corpus actuel. Cette valeur décrit la composition du corpus. La référence majoritaire devra être mesurée séparément sur le jeu de test.
+
+La représentation des compagnies est inégale. United compte 3 822 lignes (26,11 %) et Virgin America 504 (3,44 %), soit un rapport de 7,58. Ces effectifs mesurent la présence des compagnies dans le corpus. La comparaison avec leur trafic ou le volume de plaintes demanderait des données externes.
+
+Parmi les lignes négatives, `Customer Service Issue` arrive en tête (31,71 %), suivi de `Late Flight` (18,14 %) et de `Can't Tell` (12,97 %). Ces pourcentages décrivent les motifs annotés sur ce sous-ensemble. La fréquence de `Can't Tell` justifie d’isoler cette catégorie lors de l’examen des motifs.
+
+**Recommandations**
+
+- Préserver les groupes liés par texte ou par identifiant lors du partitionnement et vérifier la représentation des classes dans chaque partition. Évaluer la référence majoritaire sur le même jeu de test que le modèle et rapporter le F1 macro, le rappel par classe et la matrice de confusion.
+- Rapporter les effectifs et les résultats par compagnie. Tenir compte des faibles effectifs pour interpréter les écarts et vérifier la couverture des compagnies dans chaque partition.
+- Examiner les exemples des principaux motifs et un échantillon de `Can't Tell`. Conserver les libellés d’origine et réserver les motifs à l’analyse des annotations, hors des entrées du classifieur de sentiment.
+
+## 2.6 — Analyse des relations entre variables
+
+### 2.6.1 — Relation entre compagnie aérienne et sentiment
+
+Les effectifs comptent les lignes du corpus. Les pourcentages sont calculés à l’intérieur de chaque compagnie. La ligne « Total » utilise l’ensemble du corpus. Le sentiment dominant est celui dont l’effectif est le plus élevé dans la compagnie, avec affichage des éventuels ex æquo.
+
+| Compagnie | Negative | Neutral | Positive | Total lignes | Sentiment dominant |
+| --- | ---: | ---: | ---: | ---: | --- |
+| American | 1 960 (71,04 %) | 463 (16,78 %) | 336 (12,18 %) | 2 759 | negative |
+| Delta | 955 (42,98 %) | 723 (32,54 %) | 544 (24,48 %) | 2 222 | negative |
+| Southwest | 1 186 (49,01 %) | 664 (27,44 %) | 570 (23,55 %) | 2 420 | negative |
+| US Airways | 2 263 (77,69 %) | 381 (13,08 %) | 269 (9,23 %) | 2 913 | negative |
+| United | 2 633 (68,89 %) | 697 (18,24 %) | 492 (12,87 %) | 3 822 | negative |
+| Virgin America | 181 (35,91 %) | 171 (33,93 %) | 152 (30,16 %) | 504 | negative |
+| Total | 9 178 (62,69 %) | 3 099 (21,17 %) | 2 363 (16,14 %) | 14 640 | negative |
+
+Le tableau croisé est calculé avec `pd.crosstab()`. Les totaux par compagnie et par sentiment correspondent aux effectifs observés dans les colonnes source. Les deux marges totalisent **14 640 lignes**. Les parts de chaque compagnie totalisent **100 %** avant arrondi. La ligne « Total » utilise les 14 640 lignes comme dénominateur.
+
+Le notebook contient une carte thermique annotée, des barres empilées à 100 % et un classement graphique des taux négatifs avec le nombre de lignes négatives et le total de chaque compagnie.
