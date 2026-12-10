@@ -134,4 +134,14 @@ Les doublons complets coïncident sur toutes les colonnes. Les textes sont compa
 
 Parmi les **14 427 textes distincts**, **25** sont associés à plusieurs sentiments, soit **0,17 %**.
 
-Le notebook contient un graphique comparatif des taux par critère. L’analyse a été réalisée sans modifier les données ni prendre de décision de nettoyage.
+Le notebook contient un graphique comparatif des taux par critère.
+
+**Conclusion scientifique.** Les doublons complets représentent 36 occurrences excédentaires (0,25 % des lignes), tandis que 400 observations (2,73 %) partagent leur texte exact avec au moins une autre ligne. Comme le modèle utilise uniquement `text`, une répartition aléatoire par ligne pourrait placer le même texte dans l’entraînement et dans l’évaluation et conduire à des scores trop optimistes. Pour les 25 textes associés à plusieurs sentiments (0,17 % des textes distincts), la même entrée correspond à des cibles différentes. Le texte seul ne permet pas de résoudre ces divergences.
+
+**Recommandations pour la préparation des données.**
+
+- Dans une copie de travail, conserver une seule occurrence de chaque ligne strictement identique. Pour les tweets distincts qui partagent le même texte et le même sentiment, comparer les résultats avec et sans déduplication par couple `text` et `airline_sentiment` afin d’évaluer le poids des répétitions.
+- Examiner les 25 textes aux sentiments divergents à l’aide du contexte disponible et documenter les décisions. Si le contexte ne permet pas de trancher, comparer les résultats avec et sans ces groupes, sans réattribuer les étiquettes automatiquement.
+- Répartir les observations par groupes de texte exact. Affecter chaque groupe en entier à l’entraînement, à la validation ou au test, y compris en validation croisée. Vérifier l’absence de texte commun entre les partitions et contrôler la répartition des classes.
+
+Ces recommandations sont prospectives. Le CSV source et le DataFrame d’analyse sont conservés tels quels.
