@@ -181,3 +181,29 @@ Le notebook contient aussi deux graphiques en anneau. Le premier répartit les *
 - Dans une copie de travail destinée à la modélisation, conserver une observation par `tweet_id` lorsque le texte et le sentiment concordent. Vérifier ensuite l’unicité de la clé et documenter les effectifs avant et après traitement.
 - Réexaminer les 18 groupes aux sentiments divergents à partir des annotations et du contexte disponibles. Documenter tout arbitrage. Si le désaccord persiste, signaler ces groupes et comparer les résultats avec et sans eux, sans choisir automatiquement une étiquette.
 - Tant que des identifiants répétés subsistent, garder toutes les lignes d’un même `tweet_id` dans une seule partition et vérifier qu’aucun identifiant n’est partagé entre entraînement, validation et test. Appliquer aussi le regroupement par texte exact recommandé en section 2.4.2.
+
+### 2.4.4 — Validité et cohérence des données
+
+Les contrôles vérifient les trois classes de sentiment autorisées (`negative`, `neutral`, `positive`), les deux scores de confiance dans l’intervalle [0, 1], la positivité de `tweet_id`, le caractère entier et non négatif de `retweet_count`, les six compagnies attendues (American, Delta, Southwest, United, US Airways et Virgin America) et la validité de `tweet_created` au format du CSV avec décalage horaire.
+
+Chaque valeur est comptée comme valide, invalide ou manquante. Les pourcentages ont pour dénominateur les **14 640 lignes**.
+
+| Variable | Valides | Valides (%) | Invalides | Invalides (%) | Manquantes | Manquantes (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `airline_sentiment` | 14 640 | 100,00 | 0 | 0,00 | 0 | 0,00 |
+| `airline_sentiment_confidence` | 14 640 | 100,00 | 0 | 0,00 | 0 | 0,00 |
+| `negativereason_confidence` | 10 522 | 71,87 | 0 | 0,00 | 4 118 | 28,13 |
+| `tweet_id` | 14 640 | 100,00 | 0 | 0,00 | 0 | 0,00 |
+| `retweet_count` | 14 640 | 100,00 | 0 | 0,00 | 0 | 0,00 |
+| `airline` | 14 640 | 100,00 | 0 | 0,00 | 0 | 0,00 |
+| `tweet_created` | 14 640 | 100,00 | 0 | 0,00 | 0 | 0,00 |
+
+Pour le contrôle de cohérence, un motif négatif est attendu pour `negative` et doit être absent pour `neutral` ou `positive`. Un sentiment manquant ou hors des classes autorisées rend le contrôle non évaluable.
+
+| Sentiment | Compatibles | Incompatibles | Non évaluables |
+| --- | ---: | ---: | ---: |
+| `negative` | 9 178 | 0 | 0 |
+| `neutral` | 3 099 | 0 | 0 |
+| `positive` | 2 363 | 0 | 0 |
+
+Le notebook contient un graphique en barres des taux d’invalidité par variable et un graphique en barres empilées des effectifs de cohérence par sentiment.
