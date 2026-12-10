@@ -173,3 +173,11 @@ Les textes sont comparés à l’identique. Chaque identifiant répété compte 
 Le notebook contient un graphique comparant les taux de répétitions excédentaires et d’observations en groupe.
 
 Le notebook contient aussi deux graphiques en anneau. Le premier répartit les **14 640 lignes** entre les **14 330** dont l’identifiant apparaît une seule fois (97,88 %) et les **310** dont l’identifiant est répété (2,12 %). Le second montre la cohérence pour chacun des **155 identifiants répétés**. Le texte et le sentiment sont identiques pour **137** groupes (88,39 %), tandis que **18** groupes (11,61 %) ont un texte identique et des sentiments différents.
+
+**Conclusion scientifique.** Les 14 640 lignes contiennent 14 485 `tweet_id` distincts. Les 155 identifiants répétés regroupent 310 lignes (2,12 %). Le texte est identique au sein de chacun de ces groupes, mais le sentiment diffère pour 18 identifiants (11,61 % des identifiants répétés). `tweet_id` identifie donc le tweet, tandis que plusieurs lignes peuvent représenter ce même tweet avec des annotations divergentes.
+
+**Recommandations.**
+
+- Dans une copie de travail destinée à la modélisation, conserver une observation par `tweet_id` lorsque le texte et le sentiment concordent. Vérifier ensuite l’unicité de la clé et documenter les effectifs avant et après traitement.
+- Réexaminer les 18 groupes aux sentiments divergents à partir des annotations et du contexte disponibles. Documenter tout arbitrage. Si le désaccord persiste, signaler ces groupes et comparer les résultats avec et sans eux, sans choisir automatiquement une étiquette.
+- Tant que des identifiants répétés subsistent, garder toutes les lignes d’un même `tweet_id` dans une seule partition et vérifier qu’aucun identifiant n’est partagé entre entraînement, validation et test. Appliquer aussi le regroupement par texte exact recommandé en section 2.4.2.
