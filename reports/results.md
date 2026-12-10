@@ -420,3 +420,57 @@ Les annotations neutres ont la plus forte proportion de scores faibles aux trois
 - Examiner manuellement un échantillon d’annotations sous 2/3 dans chaque sentiment et les deux cas ex æquo à 1. Inclure des exemples au-dessus du seuil pour estimer ce que ce repère laisse de côté. Documenter l’arbitrage et conserver les annotations originales.
 - Garder les groupes de textes identiques et d’identifiants répétés dans une seule partition. Comparer les performances par sentiment et par tranche de longueur pour vérifier si les résultats dépendent de ces différences de distribution.
 - Évaluer la ponctuation expressive et la casse sur une copie de travail. Si le masquage entre dans le pipeline, rejouer le contrôle du contenu alphanumérique à chaque import et consigner les cas signalés. Réserver les scores de confiance à l’audit des annotations.
+
+### 2.4.7 — Synthèse générale de la qualité des données
+
+La synthèse reprend les contrôles des sections 2.4.1 à 2.4.6 sur 14 640 lignes. Les effectifs par ligne, par texte distinct et par identifiant répété décrivent des unités différentes. Plusieurs indicateurs concernent les mêmes observations.
+
+| Section | Dimension | Résultat observé | Périmètre |
+| --- | --- | --- | --- |
+| 2.4.1, 2.4.6 | Complétude de l’entrée et de la cible | 0 texte manquant, vide ou uniquement blanc. 0 sentiment manquant. Après masquage des mentions et URL, 0 texte sans caractère alphanumérique. | 14 640 lignes |
+| 2.4.1 | Données manquantes | Motif négatif absent sur 5 462 lignes (37,31 %), score du motif absent sur 4 118 lignes (28,13 %). Coordonnées absentes sur 13 621 lignes (93,04 %). | 14 640 lignes par variable |
+| 2.4.2 | Répétitions | 36 doublons complets excédentaires (0,25 %). 400 lignes partagent leur texte exact (2,73 %). | 14 640 lignes |
+| 2.4.3 | Identifiants | 14 485 identifiants distincts. Les 155 identifiants répétés regroupent 310 lignes (2,12 %). Le texte est identique au sein de chaque groupe. | 14 640 lignes |
+| 2.4.4 | Validité et cohérence | 0 valeur renseignée invalide pour les sept variables contrôlées. 0 incompatibilité entre le sentiment et la présence du motif négatif. | Valeurs renseignées par variable. 14 640 lignes pour le contrôle de cohérence. |
+| 2.4.4 | Fuite de la cible | Le motif est présent pour les 9 178 lignes négatives et absent pour les 5 462 lignes neutres ou positives. Sa présence permet de retrouver exactement l’appartenance à la classe négative. | 14 640 lignes |
+| 2.4.5 | Distribution des retweets | 13 873 zéros (94,76 %). La règle IQR globale signale les 767 observations positives (5,24 %), car ses deux bornes valent zéro. | 14 640 lignes |
+| 2.4.6 | Longueurs | 0 longueur atypique selon l’IQR global. Les textes négatifs ont une médiane de 126 caractères et 21 mots, contre 87 et 14 pour les neutres et 86 et 14 pour les positifs. | 14 640 lignes, puis lignes de chaque sentiment |
+| 2.4.6 | Marqueurs hors mentions et URL | 25,10 % des textes contiennent un point d’interrogation, 22,04 % un point d’exclamation et 6,96 % une suite d’au moins deux de ces signes. | 14 640 textes renseignés, comptés par ligne |
+| 2.4.2, 2.4.3, 2.4.6 | Divergences d’annotation | 25 textes sur 14 427 (0,17 %) portent plusieurs sentiments. 18 identifiants sur 155 (11,61 %) ont des sentiments divergents. Deux textes associés à un identifiant divergent ont deux sentiments au score maximal de 1. | Textes distincts et identifiants répétés, avec recoupement de 18 textes |
+| 2.4.5, 2.4.6 | Confiance de l’annotation | 71,35 % des scores de sentiment valent 1. Sous 2/3, les proportions atteignent 25,40 % pour le neutre, 17,99 % pour le positif et 9,41 % pour le négatif. | Scores renseignés, puis scores renseignés par sentiment |
+
+**Tableau de bord**
+
+Le tableau de bord du notebook reprend les contrôles de base, la part des lignes concernées par les répétitions, la concentration des distributions et les scores sous 2/3 par sentiment. Chaque panneau indique son dénominateur. Les répétitions se recoupent.
+
+**Matrice des risques**
+
+La priorité est **critique** quand le risque peut invalider l’évaluation, **élevée** quand il peut altérer la cible ou l’interprétation des performances, **modérée** quand il demande une analyse de sensibilité ou un suivi, et **faible** quand les contrôles actuels justifient une surveillance à l’import. L’exposition décrit le constat dans ce jeu de données et la condition qui déclencherait le risque.
+
+| Famille | Risque | Exposition observée ou condition | Impact sur l’analyse | Priorité |
+| --- | --- | --- | --- | --- |
+| Fuite de données | Variables dérivées de l’annotation dans les entrées | La présence du motif identifie exactement la classe négative. Les scores et champs de référence décrivent l’annotation. | Évaluation contaminée par des informations sur la cible. | Critique |
+| Fuite de données | Texte exact ou identifiant partagé entre partitions | 400 lignes partagent un texte et 310 appartiennent à un identifiant répété. Le risque se matérialise si un groupe traverse les partitions. | Performance d’évaluation potentiellement surestimée. | Critique |
+| Annotation | Sentiments divergents pour une même entrée | 25 textes concernés, dont 18 associés à un identifiant divergent. Deux égalités au score 1. | Cibles contradictoires pour le même texte et mesure des performances sensible à l’arbitrage. | Élevée |
+| Annotation | Confiance faible inégalement répartie | À 2/3, la proportion est la plus élevée pour le neutre. | Un filtre uniforme modifierait la composition des classes. | Élevée |
+| Problème statistique | Répétitions à l’intérieur d’une partition et longueurs différentes selon la classe | 36 copies complètes excédentaires et médianes de longueur distinctes. | Pondération accrue de certains exemples et performances pouvant varier selon la longueur. | Modérée |
+| Problème statistique | Distribution des retweets concentrée à zéro | 94,76 % de zéros et IQR global nul. | Suppression injustifiée de valeurs positives avec un filtre IQR automatique. | Modérée |
+| Données manquantes | Métadonnées peu renseignées et motif conditionnel au sentiment | 93,04 % de coordonnées absentes et motif absent pour toutes les lignes neutres ou positives. | Couverture limitée des analyses par métadonnée. Risque de fuite si l’absence du motif devient une variable d’entrée. | Modérée |
+| Erreurs de données | Texte inexploitable, valeur hors domaine ou incohérence sentiment–motif | Aucun cas détecté pour les contrôles réalisés. | Une régression à l’import peut affecter la préparation des données ou l’entraînement. | Faible |
+
+**Décisions pour la préparation des données**
+
+| Sujet | Décision ou recommandation | Vérification attendue |
+| --- | --- | --- |
+| Entrées et cible | Utiliser `text` en entrée et `airline_sentiment` comme cible. Réserver motifs, scores de confiance et annotations de référence à l’audit. | Vérifier la liste des entrées après construction du pipeline, y compris les indicateurs dérivés. |
+| Partitionnement | Affecter ensemble les lignes reliées par le texte exact ou par l’identifiant. Réutiliser les mêmes groupes en validation croisée et ajuster les transformations apprises sur l’entraînement. | Vérifier zéro texte exact et zéro identifiant commun entre les partitions. Comparer leurs effectifs par classe. |
+| Doublons concordants | Retirer les copies strictement identiques dans la copie de préparation. Évaluer séparément l’effet d’une déduplication plus large des textes concordants. | Documenter les effectifs avant et après par classe et par critère. |
+| Annotations divergentes et scores faibles | Mettre les cas divergents en revue et échantillonner les scores faibles par sentiment. Conserver les étiquettes originales et comparer les résultats avec et sans les divergences non résolues. | Consigner les arbitrages, traiter explicitement les égalités à 1 et suivre les effectifs par sentiment. |
+| Longueurs et retweets | Conserver les valeurs valides et suivre les performances par tranche de longueur. Décrire les retweets positifs séparément si l’engagement est étudié. | Vérifier les distributions après préparation. |
+| Texte, métadonnées et validité | Rejouer les contrôles de complétude et de domaine à l’import. Si les mentions et URL sont masquées, contrôler la présence de contenu alphanumérique. | Rapporter séparément les valeurs absentes, invalides et les textes devenus sans contenu. |
+
+**Conclusion scientifique générale**
+
+Les données sont exploitables pour préparer un classifieur de sentiment à partir du texte. Les contrôles réalisés détectent zéro texte inexploitable, zéro sentiment manquant et zéro valeur renseignée hors des domaines testés. Les longueurs par sentiment et la concentration des retweets à zéro décrivent des propriétés de distribution.
+
+La validité de l’évaluation dépend d’abord des entrées et du partitionnement. La présence du motif encode l’appartenance à la classe négative, et des groupes de textes identiques ou d’identifiants répétés peuvent traverser une partition aléatoire par ligne. Les divergences sur des textes identiques, les deux égalités au score maximal et la fréquence plus élevée de scores faibles pour le neutre justifient un audit de l’annotation par sentiment et une analyse de sensibilité. Les résultats de ces contrôles doivent accompagner les futures mesures de performance.
