@@ -274,3 +274,67 @@ Le notebook contient un histogramme par nombre entier de retweets et une boîte 
 - Conserver les zéros et les retweets positifs dans les données. Pour décrire l’engagement, rapporter séparément la proportion de zéros et les quantiles parmi les retweets positifs.
 - Examiner les retweets les plus élevés dans leur contexte si une vérification est nécessaire. Éviter toute suppression ou tout plafonnement automatique fondé sur un IQR nul.
 - Pour les scores de confiance, suivre séparément la concentration à 1, les valeurs manquantes et les violations de l’intervalle [0, 1]. Garder ces scores hors des entrées du modèle conformément à la section 2.4.4.
+
+### 2.4.6 — Qualité des textes et des annotations
+
+Les 14 640 lignes contiennent un texte avec au moins un caractère non blanc. Le contrôle relève 0 texte manquant, 0 chaîne vide et 0 texte constitué uniquement de caractères blancs.
+
+**Longueurs des textes**
+
+Les longueurs en caractères comptent les points de code Unicode, espaces compris. Les longueurs en mots comptent les suites de caractères non blancs séparées par des caractères blancs.
+
+| Longueur | Effectif | Moyenne | Écart-type | Min. | P5 | Q1 | Médiane | Q3 | P90 | P95 | P99 | Max. |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Caractères | 14 640 | 103,82 | 36,28 | 12 | 33,95 | 77 | 114 | 136 | 140 | 144 | 152 | 186 |
+| Mots | 14 640 | 17,65 | 6,88 | 2 | 5,00 | 12 | 19 | 23 | 26 | 27 | 29 | 36 |
+
+La règle IQR de la section 2.4.5 signale les longueurs strictement au-dessous de Q1 − 1,5 × IQR ou au-dessus de Q3 + 1,5 × IQR.
+
+| Longueur | Borne basse | Borne haute | Sous la borne | Au-dessus de la borne | Total | Part (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Caractères | -11,5 | 224,5 | 0 | 0 | 0 | 0,00 |
+| Mots | -4,5 | 39,5 | 0 | 0 | 0 | 0,00 |
+
+**Marqueurs dans les textes**
+
+Les effectifs comptent les textes présentant au moins une occurrence. Les indicateurs peuvent se cumuler. Les URL commencent par `http://`, `https://` ou `www.`. Le repérage des emojis utilise des plages Unicode et des séquences usuelles et peut inclure certains pictogrammes. La ponctuation Unicode inclut notamment le signe `@` des mentions.
+
+| Marqueur | Effectif | Part des textes (%) |
+| --- | ---: | ---: |
+| URL | 1 173 | 8,01 |
+| Mentions | 14 640 | 100,00 |
+| Hashtags | 2 355 | 16,09 |
+| Emojis | 487 | 3,33 |
+| Ponctuation | 14 640 | 100,00 |
+| Majuscules | 14 159 | 96,71 |
+
+Parmi les lettres, la part médiane de majuscules par texte est de 6,42 %. Le troisième quartile vaut 10,00 % et le 95e percentile 18,92 %.
+
+**Confiance par sentiment**
+
+Le tableau compare le score de confiance de l’annotation de sentiment sur les lignes renseignées.
+
+| Sentiment | Effectif | Moyenne | Médiane | Q1 | Q3 | Minimum | Score à 1 (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| negative | 9 178 | 0,9334 | 1,0000 | 1,0000 | 1,0000 | 0,3394 | 80,43 |
+| neutral | 3 099 | 0,8233 | 0,9160 | 0,6661 | 1,0000 | 0,3350 | 49,95 |
+| positive | 2 363 | 0,8720 | 1,0000 | 0,6775 | 1,0000 | 0,3356 | 64,11 |
+
+**Profils des divergences d’annotation**
+
+Les textes divergents sont comptés une fois par texte exact. Le premier groupe rassemble les textes dont au moins un identifiant porte plusieurs sentiments. Dans le second, les divergences apparaissent uniquement entre identifiants distincts.
+
+| Combinaison de sentiments | Avec identifiant divergent | Entre identifiants uniquement |
+| --- | ---: | ---: |
+| negative / neutral | 4 | 0 |
+| negative / positive | 4 | 0 |
+| neutral / positive | 10 | 7 |
+
+Pour chaque texte, l’écart est calculé entre les deux meilleurs scores maximaux attribués à des sentiments distincts. Un écart nul indique une égalité.
+
+| Périmètre | Textes | Écarts renseignés | Écart médian | Écart max. | Ex æquo | Deux sentiments à 1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Avec identifiant divergent | 18 | 18 | 0,3221 | 0,3734 | 2 | 2 |
+| Entre identifiants uniquement | 7 | 7 | 0,3235 | 0,3407 | 0 | 0 |
+
+Les deux égalités concernent des identifiants divergents et opposent des sentiments dont les scores maximaux valent tous deux 1. Le notebook détaille les écarts par texte et contient des histogrammes, des boîtes à moustaches et des graphiques comparatifs pour les longueurs, les marqueurs, la confiance par sentiment et les divergences.
