@@ -145,3 +145,29 @@ Le notebook contient un graphique comparatif des taux par critère.
 - Répartir les observations par groupes de texte exact. Affecter chaque groupe en entier à l’entraînement, à la validation ou au test, y compris en validation croisée. Vérifier l’absence de texte commun entre les partitions et contrôler la répartition des classes.
 
 Ces recommandations sont prospectives. Le CSV source et le DataFrame d’analyse sont conservés tels quels.
+
+### 2.4.3 — Analyse de l’unicité des identifiants `tweet_id`
+
+Les répétitions excédentaires comptent les occurrences au-delà de la première pour chaque identifiant. Les observations en groupe incluent toutes les lignes des identifiants répétés. Les taux du premier tableau sont calculés sur les 14 640 lignes.
+
+| Mesure | Effectif | Taux sur les lignes (%) |
+| --- | ---: | ---: |
+| Lignes du jeu de données | 14 640 | 100,00 |
+| Identifiants renseignés | 14 640 | 100,00 |
+| Identifiants manquants | 0 | 0,00 |
+| Identifiants distincts | 14 485 | 98,94 |
+| Identifiants présents une seule fois | 14 330 | 97,88 |
+| Identifiants répétés | 155 | 1,06 |
+| Répétitions excédentaires | 155 | 1,06 |
+| Observations en groupe | 310 | 2,12 |
+
+Les textes sont comparés à l’identique. Chaque identifiant répété compte une fois dans le tableau de cohérence. Les taux sont calculés sur les 155 identifiants répétés.
+
+| Texte | Sentiment | Identifiants répétés | Taux (%) |
+| --- | --- | ---: | ---: |
+| Identique | Identique | 137 | 88,39 |
+| Identique | Différent | 18 | 11,61 |
+| Différent | Identique | 0 | 0,00 |
+| Différent | Différent | 0 | 0,00 |
+
+Le notebook contient un graphique comparant les taux de répétitions excédentaires et d’observations en groupe.
