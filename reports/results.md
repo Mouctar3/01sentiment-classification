@@ -338,3 +338,85 @@ Pour chaque texte, l’écart est calculé entre les deux meilleurs scores maxim
 | Entre identifiants uniquement | 7 | 7 | 0,3235 | 0,3407 | 0 | 0 |
 
 Les deux égalités concernent des identifiants divergents et opposent des sentiments dont les scores maximaux valent tous deux 1. Le notebook détaille les écarts par texte et contient des histogrammes, des boîtes à moustaches et des graphiques comparatifs pour les longueurs, les marqueurs, la confiance par sentiment et les divergences.
+
+**Longueurs par sentiment**
+
+Les statistiques sont calculées sur les textes bruts. Le notebook compare les distributions par sentiment avec deux boîtes à moustaches.
+
+*Caractères*
+
+| Sentiment | Effectif | Moyenne | Écart-type | Q1 | Médiane | Q3 | P95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| negative | 9 178 | 113,95 | 30,72 | 96 | 126 | 138 | 146 |
+| neutral | 3 099 | 87,36 | 37,68 | 57 | 87 | 123 | 140 |
+| positive | 2 363 | 86,08 | 39,48 | 52 | 86 | 124 | 140 |
+
+*Mots*
+
+| Sentiment | Effectif | Moyenne | Écart-type | Q1 | Médiane | Q3 | P95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| negative | 9 178 | 19,69 | 5,94 | 16 | 21 | 24 | 27 |
+| neutral | 3 099 | 14,41 | 6,96 | 9 | 14 | 20 | 26 |
+| positive | 2 363 | 14,01 | 7,04 | 8 | 14 | 20 | 25 |
+
+**Ponctuation et majuscules hors mentions et URL**
+
+Les mentions et les URL sont remplacées temporairement par une espace. Les signes ! et ? en fin d’URL sont traités comme ponctuation du texte par convention. Une répétition comprend au moins deux signes expressifs contigus, identiques ou mixtes. Les catégories peuvent se cumuler.
+
+| Ponctuation | Effectif | Part (%) |
+| --- | ---: | ---: |
+| Exclamation (!) | 3 226 | 22,04 |
+| Interrogation (?) | 3 675 | 25,10 |
+| Exclamations répétées | 605 | 4,13 |
+| Interrogations répétées | 282 | 1,93 |
+| Séquence mixte | 210 | 1,43 |
+| Toute répétition | 1 019 | 6,96 |
+
+Les pourcentages de textes avec une majuscule portent sur les textes qui contiennent au moins une lettre après masquage. Les médianes et P95 décrivent la part des lettres majuscules par texte.
+
+| Sentiment | Textes avec une lettre | Textes avec une majuscule | Médiane parmi les lettres (%) | P95 parmi les lettres (%) | Avec une majuscule (%) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| negative | 9 178 | 7 959 | 3,45 | 13,64 | 86,72 |
+| neutral | 3 099 | 2 610 | 5,26 | 21,45 | 84,22 |
+| positive | 2 363 | 1 993 | 4,84 | 19,10 | 84,34 |
+
+**Contenu après masquage**
+
+| Sentiment | Vide ou blanc | Non blanc sans caractère alphanumérique | Avec caractère alphanumérique |
+| --- | ---: | ---: | ---: |
+| negative | 0 | 0 | 9 178 |
+| neutral | 0 | 0 | 3 099 |
+| positive | 0 | 0 | 2 363 |
+| Total | 0 | 0 | 14 640 |
+
+**Scores de confiance faibles**
+
+Les seuils sont stricts. Le seuil de 0,50 repère la moitié inférieure de l’échelle, 2/3 fournit une borne intermédiaire et 0,80 vérifie l’effet d’une définition plus large. Les taux utilisent les scores renseignés de chaque sentiment.
+
+| Sentiment | < 0,50 | < 2/3 | < 0,80 |
+| --- | ---: | ---: | ---: |
+| negative | 63 (0,69 %) | 864 (9,41 %) | 1 786 (19,46 %) |
+| neutral | 102 (3,29 %) | 787 (25,40 %) | 1 549 (49,98 %) |
+| positive | 71 (3,00 %) | 425 (17,99 %) | 846 (35,80 %) |
+
+| Sentiment | [0 ; 0,50[ | [0,50 ; 2/3[ | [2/3 ; 0,80[ | [0,80 ; 1] |
+| --- | ---: | ---: | ---: | ---: |
+| negative | 63 | 801 | 922 | 7 392 |
+| neutral | 102 | 685 | 762 | 1 550 |
+| positive | 71 | 354 | 421 | 1 517 |
+
+Le notebook présente les proportions par tranche dans un graphique en barres empilées.
+
+**Conclusion scientifique**
+
+Les 14 640 textes sont renseignés et conservent tous au moins une lettre après masquage des mentions et des URL. Aucune longueur brute n’est atypique selon la règle IQR globale. Les textes négatifs sont généralement plus longs (126 caractères et 21 mots en médiane) que les textes neutres (87 caractères et 14 mots) et positifs (86 caractères et 14 mots). Les distributions se recouvrent.
+
+Après masquage, 25,10 % des textes contiennent un point d’interrogation, 22,04 % un point d’exclamation et 6,96 % une suite d’au moins deux de ces signes. La part de textes contenant une majuscule passe de 96,71 % sur le texte brut à 85,81 % après masquage. Dans le contenu ainsi obtenu, la part médiane des lettres majuscules va de 3,45 % pour les textes négatifs à 5,26 % pour les textes neutres.
+
+Les annotations neutres ont la plus forte proportion de scores faibles aux trois seuils. À 2/3, cette proportion atteint 25,40 % pour le neutre, 17,99 % pour le positif et 9,41 % pour le négatif. Deux textes associés à un identifiant divergent présentent des sentiments différents qui obtiennent chacun un score maximal de 1. La capacité des scores à signaler une erreur demanderait une vérification sur des exemples réannotés.
+
+**Recommandations finales**
+
+- Examiner manuellement un échantillon d’annotations sous 2/3 dans chaque sentiment et les deux cas ex æquo à 1. Inclure des exemples au-dessus du seuil pour estimer ce que ce repère laisse de côté. Documenter l’arbitrage et conserver les annotations originales.
+- Garder les groupes de textes identiques et d’identifiants répétés dans une seule partition. Comparer les performances par sentiment et par tranche de longueur pour vérifier si les résultats dépendent de ces différences de distribution.
+- Évaluer la ponctuation expressive et la casse sur une copie de travail. Si le masquage entre dans le pipeline, rejouer le contrôle du contenu alphanumérique à chaque import et consigner les cas signalés. Réserver les scores de confiance à l’audit des annotations.
