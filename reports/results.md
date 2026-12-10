@@ -243,3 +243,34 @@ La règle IQR signale les valeurs strictement en dehors de l’intervalle entre 
 Pour les retweets, Q1 et Q3 valent zéro. Les bornes coïncident donc à zéro et la règle signale mécaniquement toute valeur positive. Pour les scores de confiance, les bornes théoriques peuvent sortir de l’intervalle autorisé [0, 1]. Ces seuils décrivent la distribution et ne remplacent pas les contrôles de validité de la section 2.4.4.
 
 Le notebook contient les histogrammes et les boîtes à moustaches sur l’échelle d’origine, un histogramme des retweets transformés par `log1p` pour la seule visualisation et un graphique comparatif des taux IQR qui distingue le cas où l’IQR est nul.
+
+**Retweets strictement positifs**
+
+Le filtre `retweet_count > 0` sert uniquement à décrire les observations qui ont au moins un retweet. Sur l’ensemble des lignes, Q1 et Q3 valent zéro. L’IQR est donc nul et les deux bornes coïncident à zéro. La règle signale alors toute valeur positive sans distinguer un seul retweet d’un nombre élevé. Le tableau et les graphiques ci-dessous décrivent le sous-ensemble positif sur l’échelle d’origine. L’IQR reste nul parmi les valeurs positives, car Q1 et Q3 valent tous deux 1. Sur ce sous-ensemble, la règle signalerait donc tout compte supérieur à 1.
+
+| Statistique | Retweets strictement positifs |
+| --- | ---: |
+| Effectif | 767 |
+| Moyenne | 1,58 |
+| Écart-type | 2,88 |
+| Minimum | 1 |
+| Q1 | 1 |
+| Médiane (Q2) | 1 |
+| Q3 | 1 |
+| P90 | 2 |
+| P95 | 3,70 |
+| P99 | 12,36 |
+| Maximum | 44 |
+| IQR | 0 |
+| Observations avec un seul retweet | 640 |
+| Part avec un seul retweet (%) | 83,44 |
+
+Le notebook contient un histogramme par nombre entier de retweets et une boîte à moustaches sur la même échelle.
+
+**Conclusion scientifique.** Les zéros dominent la distribution des retweets (94,76 %). Parmi les 767 observations positives, 83,44 % ont un seul retweet, tandis que le maximum atteint 44. Cette concentration et la queue à droite expliquent pourquoi le signalement IQR sur l’ensemble des lignes ne distingue pas les tweets peu relayés des tweets très relayés. Les scores de confiance sont concentrés à 1 et restent dans leur domaine valide. Les valeurs manquantes du score de confiance du motif relèvent d’un contrôle distinct.
+
+**Recommandations.**
+
+- Conserver les zéros et les retweets positifs dans les données. Pour décrire l’engagement, rapporter séparément la proportion de zéros et les quantiles parmi les retweets positifs.
+- Examiner les retweets les plus élevés dans leur contexte si une vérification est nécessaire. Éviter toute suppression ou tout plafonnement automatique fondé sur un IQR nul.
+- Pour les scores de confiance, suivre séparément la concentration à 1, les valeurs manquantes et les violations de l’intervalle [0, 1]. Garder ces scores hors des entrées du modèle conformément à la section 2.4.4.
