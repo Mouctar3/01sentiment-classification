@@ -732,7 +732,30 @@ Le maximum de volume (3 515 lignes le 23 février 2015 UTC) ne coïncide pas ave
 
 Protocole implémenté dans la tâche de clôture du notebook : analyse des unigrammes et bigrammes en anglais, masquage temporaire des mentions, URL et variantes explicites de noms de compagnies, normalisation de la casse, conservation des négations et des apostrophes. Les hashtags sont analysés comme mots. Les fréquences documentaires comptent un terme au plus une fois par ligne ; les bigrammes ne traversent pas les limites des segments. La comparaison utilise les pourcentages par sentiment et leur différence en points avec les autres sentiments. Le classement différentiel impose un support global d'au moins 20 lignes. Les résultats sont descriptifs et ne servent pas à sélectionner des variables à partir du futur jeu de test.
 
-Les tableaux et graphiques sont calculés dans le notebook local. Les valeurs des termes les plus surreprésentés restent à lire et vérifier avant publication agrégée dans ce rapport. Aucun texte de tweet ou identifiant individuel n'est publié.
+Les tableaux et graphiques ont été exécutés dans le notebook local. Une vérification indépendante a été effectuée sur une copie publique du CSV (voir la note de validation 2.7). La réimplémentation du protocole de tokenisation et de fréquence documentaire fournit les résultats agrégés suivants. Chaque terme est compté une seule fois par ligne ; les deux pourcentages utilisent respectivement les lignes du sentiment et toutes les autres lignes. Les termes sont classés par différence de prévalence, avec au moins 20 lignes de support global.
+
+| Sentiment | n-gramme | Terme | Effectif classe | Support corpus | Part classe (%) | Part autres (%) | Écart (points) |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| negative | 1 | flight | 2 500 | 3 395 | 27,24 | 16,39 | 10,85 |
+| negative | 1 | no | 1 197 | 1 372 | 13,04 | 3,20 | 9,84 |
+| negative | 1 | not | 1 265 | 1 486 | 13,78 | 4,05 | 9,74 |
+| neutral | 1 | can | 400 | 1 074 | 12,91 | 5,84 | 7,07 |
+| neutral | 1 | do | 272 | 871 | 8,78 | 5,19 | 3,59 |
+| neutral | 1 | any | 167 | 435 | 5,39 | 2,32 | 3,07 |
+| positive | 1 | thanks | 601 | 1 069 | 25,43 | 3,81 | 21,62 |
+| positive | 1 | thank | 439 | 587 | 18,58 | 1,21 | 17,37 |
+| positive | 1 | great | 220 | 318 | 9,31 | 0,80 | 8,51 |
+| negative | 2 | on hold | 493 | 502 | 5,37 | 0,16 | 5,21 |
+| negative | 2 | cancelled flightled | 439 | 499 | 4,78 | 1,10 | 3,68 |
+| negative | 2 | customer service | 447 | 558 | 4,87 | 2,03 | 2,84 |
+| neutral | 2 | can you | 138 | 303 | 4,45 | 1,43 | 3,02 |
+| neutral | 2 | on fleek | 104 | 147 | 3,36 | 0,37 | 2,98 |
+| neutral | 2 | fleet's on | 102 | 145 | 3,29 | 0,37 | 2,92 |
+| positive | 2 | thank you | 417 | 552 | 17,65 | 1,10 | 16,55 |
+| positive | 2 | thanks for | 218 | 394 | 9,23 | 1,43 | 7,79 |
+| positive | 2 | the best | 73 | 109 | 3,09 | 0,29 | 2,80 |
+
+Les négations (no, not), l'attente (on hold) et le service client sont surreprésentés dans les textes négatifs ; des expressions de demande apparaissent chez les neutres, tandis que les remerciements sont surreprésentés dans les positifs. Ces observations ne signifient pas que chaque occurrence détermine le sentiment. Des formulations inhabituelles telles que cancelled flightled et fleet's on peuvent signaler des artefacts ou répétitions propres au corpus ; leur origine doit être auditée avant de fixer le nettoyage. L'analyse sur toutes les lignes reste exploratoire ; les transformations et hyperparamètres du modèle seront décidés sur les données d'entraînement et de validation, sans exploitation du futur test. Les résultats ne sont pas une lecture directe des sorties locales. Aucun tweet ni identifiant individuel n'est publié.
 
 **Recommandations :** tester les transformations et le choix des n-grammes sur l'entraînement et la validation uniquement ; préserver les négations et contrôler les effets du masquage et de la casse.
 
@@ -749,7 +772,16 @@ Les quatre résultats ci-dessous ont été recalculés indépendamment à partir
 | Jour UTC × sentiment | 14 640 | 277,6060 | 0,0974 | 0,00 |
 | Tranche de confiance × sentiment | 14 640 | 1 161,0775 | 0,1991 | 0,00 |
 
-La corrélation de rang de Spearman entre volume quotidien et taux négatif vaut environ 0,7381 sur huit jours seulement. Cet indicateur est descriptif ; il ne démontre pas une relation stable ni causale. Les tranches de confiance sont celles de la section 2.4.6 et sont réservées à l'audit des annotations. Le notebook calcule aussi V pour les tranches de longueur du texte ; cette valeur reste à vérifier dans les sorties locales.
+La corrélation de rang de Spearman entre volume quotidien et taux négatif vaut environ 0,7381 sur huit jours seulement. Cet indicateur est descriptif ; il ne démontre pas une relation stable ni causale. Les tranches de confiance sont celles de la section 2.4.6 et sont réservées à l'audit des annotations. Le V de Cramér des tranches de longueur a également été recalculé sur la copie publique de référence : 0,2414 (χ² descriptif = 1 705,8221 ; N = 14 640 ; 0 % des cellules attendues sous 5). Les effectifs sont :
+
+| Longueur en caractères | negative | neutral | positive |
+| --- | ---: | ---: | ---: |
+| ≤77 | 1 383 | 1 312 | 1 025 |
+| 78–114 | 2 180 | 836 | 605 |
+| 115–136 | 2 837 | 565 | 424 |
+| >136 | 2 778 | 386 | 309 |
+
+La longueur présente le V le plus élevé des cinq associations calculées, sans démontrer de causalité, de pouvoir prédictif autonome ni de relation stable hors corpus. Les découpages, le nombre de catégories et les populations différentes limitent la comparaison. La réimplémentation indépendante ne remplace pas une comparaison directe avec les sorties locales.
 
 ### 2.6.6 — Synthèse exploratoire
 
@@ -765,4 +797,14 @@ Le corpus de 14 640 lignes et 15 variables est exploitable pour la préparation 
 
 Limites : corpus ancien, anglophone, limité à Twitter et six compagnies, non représentatif de la satisfaction réelle des passagers. Les résultats ne démontrent pas une généralisation à d'autres secteurs, langues ou périodes.
 
-**Statut de clôture — 13 décembre 2026 :** validation technique confirmée par l'audit TRIGGERcmd du notebook principal (93 cellules, 13 nouvelles cellules de code exécutées, 0 sortie d'erreur enregistrée, sections jusqu'à 2.7). Les assertions de clôture ont été exécutées sans erreur. Les quatre associations ci-dessus ont été recalculées à partir des effectifs du rapport. La validation scientifique des écarts de concordance de 2.4.6, des résultats lexicaux et du V de Cramér des tranches de longueur nécessite encore la lecture des sorties locales agrégées. La phase 03 n'est pas commencée.
+**Validation scientifique indépendante — 13 décembre 2026**
+
+Source externe de contrôle : copie publique du dataset CrowdFlower / Kaggle Twitter US Airline Sentiment : https://github.com/jadecebeci/Twitter-Sentiment-Analysis-on-Airlines/blob/main/Tweets.csv (blob Git f83577836b94b1f961eccc6f90c4c1b6d5c5a904). Source originale : https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment. Le CSV public a été analysé en mémoire au moyen d'une réimplémentation indépendante des calculs de la tâche phase02-cloture-v1. Le fichier local n'a pas été envoyé, modifié ou remplacé. La comparaison d'empreintes cryptographiques avec le CSV local n'a pas été effectuée : l'identité exacte des deux fichiers n'est pas attestée.
+
+Concordances avec le rapport : 14 640 lignes et 15 variables ; effectifs des trois classes, matrice compagnie × sentiment, dix motifs négatifs, quatre tranches de confiance par sentiment, 36 doublons complets excédentaires, 13 873 retweets nuls, 14 427 textes et 14 485 identifiants distincts, 25 textes et 18 identifiants divergents, deux égalités au score maximal 1, zéro texte vide ou manquant, médianes 114 caractères et 19 mots. L'audit local confirme par ailleurs l'exécution des assertions de structure et de marges des tableaux croisés, notamment temporels.
+
+**Concordance de la section 2.4.6 restaurée :** 13 des 14 indicateurs du tableau de comparaison concordent dans le recalcul indépendant. Le comptage des hashtags donne 2 375 lignes (16,22 %) avec la règle reconstruite dièse suivi d'au moins un caractère de mot Unicode, au lieu de 2 355 (16,09 %) dans le rapport historique. Écart : 20 lignes, soit environ 0,14 point de pourcentage. L'écart est conservé et signalé ; la définition exacte du calcul historique et l'égalité des sorties locales n'ont pas été établies. La valeur de 2 375 s'applique au protocole de reconstruction vérifié sur la copie publique. Cet écart descriptif ne change pas les décisions de préparation.
+
+**Statut de clôture :** phase 02 clôturée pour permettre la poursuite du projet. Validation technique du notebook local confirmée par TRIGGERcmd (93 cellules, 13 nouvelles cellules de code exécutées, 0 sortie d'erreur enregistrée, sections jusqu'à 2.7). Les contrôles quantitatifs essentiels et les nouveaux résultats agrégés ont été corroborés par les effectifs du rapport et le recalcul indépendant décrit ci-dessus. Réserve de traçabilité : le détail des sorties locales et l'empreinte du CSV local ne sont pas accessibles par la passerelle actuelle ; la concordance exacte entre ces sorties et le recalcul externe n'est donc pas certifiée. Cette réserve, ainsi que l'écart de comptage des hashtags, sont documentées et ne bloquent pas la préparation des données. La phase 03 n'a pas été commencée.
+
+**Décision de passage :** autoriser la phase 03 — Préparation des données, avec conservation des fichiers bruts et des sauvegardes, définition d'un partitionnement par groupes connexes texte/identifiant, et séparation stricte des données d'entraînement, de validation et de test.
