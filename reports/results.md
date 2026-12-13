@@ -720,3 +720,49 @@ Les parts horaires utilisent les **14 640 horodatages**. L’heure désigne le d
 | 11:00 | 225 | 1,54 | 23:00 | 788 | 5,38 |
 
 Le notebook contient la courbe du volume quotidien, les courbes des effectifs et des proportions des trois sentiments, la courbe du taux négatif avec son graphique de comparaison au volume, les barres horaires et la carte thermique jour–heure.
+
+
+**Conclusion scientifique — analyse temporelle**
+
+Le maximum de volume (3 515 lignes le 23 février 2015 UTC) ne coïncide pas avec le maximum du taux négatif (72,91 % sur 2 392 lignes le 22 février). Le minimum du taux négatif est de 51,31 % le 19 février. Les jours aux bornes peuvent être incomplets. La fenêtre de huit jours, le mode de collecte et l'utilisation de l'UTC ne permettent pas d'établir une saisonnalité, d'attribuer les variations à un événement externe ni d'inférer les habitudes horaires locales des passagers.
+
+**Recommandations :** conserver les effectifs, dénominateurs et fuseau ; évaluer la généralisation sur des périodes nouvelles si nécessaire, sans séparer les groupes reliés par texte exact ou identifiant.
+
+### 2.6.4 — Analyse lexicale par sentiment
+
+Protocole implémenté dans la tâche de clôture du notebook : analyse des unigrammes et bigrammes en anglais, masquage temporaire des mentions, URL et variantes explicites de noms de compagnies, normalisation de la casse, conservation des négations et des apostrophes. Les hashtags sont analysés comme mots. Les fréquences documentaires comptent un terme au plus une fois par ligne ; les bigrammes ne traversent pas les limites des segments. La comparaison utilise les pourcentages par sentiment et leur différence en points avec les autres sentiments. Le classement différentiel impose un support global d'au moins 20 lignes. Les résultats sont descriptifs et ne servent pas à sélectionner des variables à partir du futur jeu de test.
+
+Les tableaux et graphiques sont calculés dans le notebook local. Les valeurs des termes les plus surreprésentés restent à lire et vérifier avant publication agrégée dans ce rapport. Aucun texte de tweet ou identifiant individuel n'est publié.
+
+**Recommandations :** tester les transformations et le choix des n-grammes sur l'entraînement et la validation uniquement ; préserver les négations et contrôler les effets du masquage et de la casse.
+
+### 2.6.5 — Associations statistiques
+
+Le V de Cramér mesure une association descriptive entre variables catégorielles. Le χ² compare les effectifs observés aux effectifs attendus sous indépendance ; V = √(χ² / [n × min(r−1,c−1)]). Il ne fournit ni direction ni causalité. Les répétitions et le mode de collecte ne justifient pas une inférence naïve par test d'indépendance.
+
+Les quatre résultats ci-dessous ont été recalculés indépendamment à partir des tableaux d'effectifs déjà présents dans ce rapport (sections 2.4.6, 2.6.1, 2.6.2 et 2.6.3). Ils ne constituent pas une lecture directe des nouvelles sorties du notebook local.
+
+| Association | N | χ² descriptif | V de Cramér | Cellules attendues < 5 (%) |
+| --- | ---: | ---: | ---: | ---: |
+| Compagnie × sentiment | 14 640 | 1 154,0284 | 0,1985 | 0,00 |
+| Compagnie × motif (négatifs) | 9 178 | 520,8459 | 0,1065 | 3,33 |
+| Jour UTC × sentiment | 14 640 | 277,6060 | 0,0974 | 0,00 |
+| Tranche de confiance × sentiment | 14 640 | 1 161,0775 | 0,1991 | 0,00 |
+
+La corrélation de rang de Spearman entre volume quotidien et taux négatif vaut environ 0,7381 sur huit jours seulement. Cet indicateur est descriptif ; il ne démontre pas une relation stable ni causale. Les tranches de confiance sont celles de la section 2.4.6 et sont réservées à l'audit des annotations. Le notebook calcule aussi V pour les tranches de longueur du texte ; cette valeur reste à vérifier dans les sorties locales.
+
+### 2.6.6 — Synthèse exploratoire
+
+- Le déséquilibre des classes impose une référence majoritaire, des métriques par classe et le F1 macro.
+- Les différences par compagnie et période justifient des évaluations adaptées à la généralisation visée.
+- Les motifs négatifs et les scores de confiance décrivent les annotations et sont exclus des entrées du classifieur.
+- Les longueurs et marqueurs linguistiques fournissent des hypothèses à tester, et non des règles de nettoyage définitives.
+- Les groupes de textes et identifiants répétés doivent rester dans une seule partition ; les divergences demandent un audit et une analyse de sensibilité.
+
+### 2.7 — Conclusion générale de la phase 02
+
+Le corpus de 14 640 lignes et 15 variables est exploitable pour la préparation d'un classifieur multiclasse. L'entrée de référence est text et la cible airline_sentiment. Les métadonnées d'annotation sont exclues des entrées prédictives. Les décisions de préparation consistent à préserver le brut, construire les groupes connexes texte/identifiant, traiter les doublons et divergences de manière documentée, vérifier l'absence de recouvrement des partitions, puis ajuster les transformations apprises sur l'entraînement uniquement. Les modèles seront comparés à une baseline sur des partitions communes et avec des métriques multiclasse adaptées.
+
+Limites : corpus ancien, anglophone, limité à Twitter et six compagnies, non représentatif de la satisfaction réelle des passagers. Les résultats ne démontrent pas une généralisation à d'autres secteurs, langues ou périodes.
+
+**Statut de clôture :** rédaction et protocole préparés ; validation technique du notebook, contrôle des écarts de concordance et lecture des nouvelles sorties locales encore nécessaires. La phase 03 n'est pas commencée.
