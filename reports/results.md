@@ -1,47 +1,12 @@
-# Résultats du notebook de compréhension des données
+# Résultats de l’analyse des données
 
-## Phase et section
+## Chargement des données
 
-Phase CRISP-DM **Compréhension des données**. La section **2.1** couvre le chargement et l’inspection initiale du jeu de données.
+Le fichier contient **14 640 lignes et 15 colonnes**. Une ligne correspond à une annotation de tweet, plusieurs lignes pouvant décrire le même tweet.
 
-## Dimensions
+## Structure des données
 
-Le notebook affiche **14 640 lignes et 15 colonnes**.
-
-## Colonnes
-
-1. `tweet_id`
-2. `airline_sentiment`
-3. `airline_sentiment_confidence`
-4. `negativereason`
-5. `negativereason_confidence`
-6. `airline`
-7. `airline_sentiment_gold`
-8. `name`
-9. `negativereason_gold`
-10. `retweet_count`
-11. `text`
-12. `tweet_coord`
-13. `tweet_created`
-14. `tweet_location`
-15. `user_timezone`
-
-## Opérations réalisées
-
-- Importation de pandas et résolution du chemin relatif du fichier CSV avec `pathlib`.
-- Chargement du CSV dans un DataFrame avec `pd.read_csv()`.
-- Affichage des cinq premières lignes avec `df.head()`.
-- Affichage des dimensions avec `df.shape` et des noms de colonnes avec `df.columns.tolist()`.
-
-## Erreurs
-
-Aucune erreur dans les sorties enregistrées du notebook.
-
-## 2.2 — Compréhension de la structure des données
-
-`df.info()` confirme **14 640 lignes et 15 colonnes**. Avec Pandas 3.1.1 et le stockage Python des chaînes, `df.info()` affiche **1,7 Mo** et `df.info(memory_usage="deep")` affiche **9,9 Mo** en tenant compte du contenu des chaînes. La valeur de **4,4 Mo** observée dans un autre environnement est compatible avec le stockage des chaînes via PyArrow. Cette configuration reste à confirmer pour l’exécution concernée.
-
-Les types affichés par `df.dtypes`, les sélections de colonnes et les nombres de valeurs non nulles sont récapitulés ci-dessous.
+Sur 15 colonnes, **11 sont textuelles et 4 numériques** (2 entiers et 2 scores de confiance). Le champ `tweet_id` est un identifiant entier et `tweet_created` une date stockée en texte.
 
 | Colonne | Type Pandas | Valeurs non nulles |
 | --- | --- | ---: |
@@ -61,36 +26,29 @@ Les types affichés par `df.dtypes`, les sélections de colonnes et les nombres 
 | `tweet_location` | `str` | 9 907 |
 | `user_timezone` | `str` | 9 820 |
 
-- `df.select_dtypes(include="number")` sélectionne **4 colonnes numériques**, dont deux de type `int64` et deux de type `float64`. Le champ `tweet_id` est stocké comme un entier et sert d’identifiant.
-- `df.select_dtypes(include=["object", "string", "category"])` sélectionne **11 colonnes**, toutes de type `str`. Aucune colonne n’a le type `category`.
+## Sélection des variables
 
-## 2.3 — Dictionnaire des variables
+| Variable | Type | Signification | Rôle |
+|---|---|---|---|
+| `text` | `str` | Texte du tweet (X) | Entrée |
+| `airline_sentiment` | `str` | Sentiment à prédire (y) | Cible |
+| `tweet_id` | `int64` | Identifiant du tweet | Identifiant |
+| `name` | `str` | Compte auteur | Identifiant |
+| `airline` | `str` | Compagnie aérienne | Contexte |
+| `retweet_count` | `int64` | Nombre de retweets | Contexte |
+| `tweet_coord` | `str` | Coordonnées géographiques | Contexte |
+| `tweet_created` | `str` | Date et heure de publication | Contexte |
+| `tweet_location` | `str` | Localisation déclarée | Contexte |
+| `user_timezone` | `str` | Fuseau horaire déclaré | Contexte |
+| `airline_sentiment_confidence` | `float64` | Confiance dans le sentiment annoté | Annotation à exclure de X |
+| `negativereason` | `str` | Motif du sentiment négatif | Annotation à exclure de X |
+| `negativereason_confidence` | `float64` | Confiance dans le motif annoté | Annotation à exclure de X |
+| `airline_sentiment_gold` | `str` | Sentiment de référence | Annotation à exclure de X |
+| `negativereason_gold` | `str` | Motif négatif de référence | Annotation à exclure de X |
 
-Les types informatiques correspondent aux types Pandas observés à la lecture du CSV.
+Utiliser **`text`** pour prédire **`airline_sentiment`**. Les 5 champs d’annotation complémentaires risquent de révéler la cible et doivent rester hors du modèle.
 
-| Variable | Type informatique | Nature | Rôle | Utilisation prévue |
-| --- | --- | --- | --- | --- |
-| `tweet_id` | `int64` | Identifiant de tweet | Identifiant | Repérer un tweet dans les données sources. Exclu de X. |
-| `airline_sentiment` | `str` | Catégorie nominale de sentiment | Cible (y) | Prédire la classe de sentiment et évaluer les prédictions. |
-| `airline_sentiment_confidence` | `float64` | Score de confiance de l’annotation de sentiment | Risque de fuite | Exclure de X, car le score renseigne sur l’annotation de la cible. |
-| `negativereason` | `str` | Catégorie nominale de motif négatif | Risque de fuite | Exclure de X, car le motif et sa présence peuvent révéler un sentiment négatif. |
-| `negativereason_confidence` | `float64` | Score de confiance de l’annotation du motif négatif | Risque de fuite | Exclure de X, car le score et sa présence peuvent renseigner sur l’annotation d’un sentiment négatif. |
-| `airline` | `str` | Catégorie nominale de compagnie aérienne | Métadonnée | Décrire la répartition des tweets par compagnie. Exclue de X. |
-| `airline_sentiment_gold` | `str` | Catégorie nominale de sentiment de référence | Risque de fuite | Exclure de X, car l’annotation de référence peut révéler directement la classe cible. |
-| `name` | `str` | Nom de compte | Identifiant | Repérer les tweets associés au même compte. Exclu de X. |
-| `negativereason_gold` | `str` | Catégorie nominale de motif négatif de référence | Risque de fuite | Exclure de X, car le motif de référence peut révéler un sentiment négatif. |
-| `retweet_count` | `int64` | Comptage discret de retweets | Métadonnée | Décrire l’engagement associé aux tweets. Exclu de X. |
-| `text` | `str` | Texte libre du tweet | Variable explicative (X) | Fournir l’unique entrée du modèle de classification. |
-| `tweet_coord` | `str` | Coordonnées géographiques stockées sous forme de texte | Métadonnée | Décrire la disponibilité des coordonnées. Exclues de X. |
-| `tweet_created` | `str` | Horodatage stocké sous forme de texte | Métadonnée | Documenter le contexte temporel de publication. Exclu de X. |
-| `tweet_location` | `str` | Localisation déclarée en texte libre | Métadonnée | Décrire la couverture géographique déclarée. Exclue de X. |
-| `user_timezone` | `str` | Catégorie nominale de fuseau horaire déclaré | Métadonnée | Décrire la répartition par fuseau horaire déclaré. Exclu de X. |
-
-La sélection prévue est **X = `text`** et **y = `airline_sentiment`**. La sélection est documentée ici. Le DataFrame conserve ses 15 colonnes originales et aucune transformation n’est appliquée.
-
-### 2.4.1 — Valeurs manquantes
-
-Les taux par colonne sont calculés sur les 14 640 lignes. Le tableau est trié par taux décroissant.
+## Valeurs manquantes
 
 | Colonne | Effectif total | Valeurs manquantes | Taux (%) |
 | --- | ---: | ---: | ---: |
@@ -110,7 +68,7 @@ Les taux par colonne sont calculés sur les 14 640 lignes. Le tableau est trié 
 | `text` | 14 640 | 0 | 0,00 |
 | `tweet_created` | 14 640 | 0 | 0,00 |
 
-Pour `negativereason`, le taux est calculé au sein de chaque classe de sentiment.
+Les taux suivants mesurent la part des motifs absents dans chaque classe de sentiment.
 
 | Sentiment | Effectif total | Valeurs manquantes | Taux (%) |
 | --- | ---: | ---: | ---: |
@@ -118,13 +76,13 @@ Pour `negativereason`, le taux est calculé au sein de chaque classe de sentimen
 | `neutral` | 3 099 | 3 099 | 100,00 |
 | `positive` | 2 363 | 2 363 | 100,00 |
 
-Aucune valeur manquante dans `text` ni dans `airline_sentiment`. `negativereason` est absent pour tous les tweets neutres et positifs et est renseigné pour les **9 178 tweets négatifs**. La présence du motif renseigne donc sur le sentiment et confirme le risque de fuite documenté en section 2.3.
+Les **14 640 lignes** ont un texte et un sentiment, mais les coordonnées manquent dans 93,04 % des cas et les deux champs de référence dans plus de 99 % des cas.
 
-Aucune valeur n’a été supprimée ni remplacée.
+Le motif est renseigné pour les 9 178 tweets négatifs et absent pour les 5 462 autres (37,31 %). Conserver ces lignes pour éviter d’éliminer toutes les observations neutres et positives.
 
-### 2.4.2 — Analyse des doublons
+## Doublons et sentiments divergents
 
-Les doublons complets coïncident sur toutes les colonnes. Les textes sont comparés tels qu’ils figurent dans le CSV. Pour chaque critère, les occurrences excédentaires comptent les lignes au-delà de la première dans chaque groupe. Les observations en groupe incluent aussi la première ligne. Les deux taux sont calculés sur les 14 640 lignes.
+Les occurrences excédentaires excluent la première ligne de chaque groupe. Les observations en groupe l’incluent. Les deux taux portent sur les 14 640 lignes.
 
 | Critère | Occurrences excédentaires | Taux (%) | Observations en groupe | Taux (%) |
 | --- | ---: | ---: | ---: | ---: |
@@ -132,23 +90,11 @@ Les doublons complets coïncident sur toutes les colonnes. Les textes sont compa
 | Textes strictement identiques | 213 | 1,45 | 400 | 2,73 |
 | Couples `text` et `airline_sentiment` | 188 | 1,28 | 354 | 2,42 |
 
-Parmi les **14 427 textes distincts**, **25** sont associés à plusieurs sentiments, soit **0,17 %**.
+Les doublons complets représentent **36 occurrences excédentaires** (0,25 %), mais **400 lignes** (2,73 %) partagent leur texte avec au moins une autre ligne. Garder chaque texte dans une seule partition pour éviter de surestimer les performances.
 
-Le notebook contient un graphique comparatif des taux par critère.
+Parmi les 14 427 textes distincts, **25** (0,17 %) ont plusieurs sentiments. Examiner leur contexte avant tout arbitrage, car le modèle reçoit la même entrée pour des cibles différentes.
 
-**Conclusion scientifique.** Les doublons complets représentent 36 occurrences excédentaires (0,25 % des lignes), tandis que 400 observations (2,73 %) partagent leur texte exact avec au moins une autre ligne. Comme le modèle utilise uniquement `text`, une répartition aléatoire par ligne pourrait placer le même texte dans l’entraînement et dans l’évaluation et conduire à des scores trop optimistes. Pour les 25 textes associés à plusieurs sentiments (0,17 % des textes distincts), la même entrée correspond à des cibles différentes. Le texte seul ne permet pas de résoudre ces divergences.
-
-**Recommandations pour la préparation des données.**
-
-- Dans une copie de travail, conserver une seule occurrence de chaque ligne strictement identique. Pour les tweets distincts qui partagent le même texte et le même sentiment, comparer les résultats avec et sans déduplication par couple `text` et `airline_sentiment` afin d’évaluer le poids des répétitions.
-- Examiner les 25 textes aux sentiments divergents à l’aide du contexte disponible et documenter les décisions. Si le contexte ne permet pas de trancher, comparer les résultats avec et sans ces groupes, sans réattribuer les étiquettes automatiquement.
-- Répartir les observations par groupes de texte exact. Affecter chaque groupe en entier à l’entraînement, à la validation ou au test, y compris en validation croisée. Vérifier l’absence de texte commun entre les partitions et contrôler la répartition des classes.
-
-Ces recommandations sont prospectives. Le CSV source et le DataFrame d’analyse sont conservés tels quels.
-
-### 2.4.3 — Analyse de l’unicité des identifiants `tweet_id`
-
-Les répétitions excédentaires comptent les occurrences au-delà de la première pour chaque identifiant. Les observations en groupe incluent toutes les lignes des identifiants répétés. Les taux du premier tableau sont calculés sur les 14 640 lignes.
+## Unicité des identifiants
 
 | Mesure | Effectif | Taux sur les lignes (%) |
 | --- | ---: | ---: |
@@ -161,7 +107,7 @@ Les répétitions excédentaires comptent les occurrences au-delà de la premiè
 | Répétitions excédentaires | 155 | 1,06 |
 | Observations en groupe | 310 | 2,12 |
 
-Les textes sont comparés à l’identique. Chaque identifiant répété compte une fois dans le tableau de cohérence. Les taux sont calculés sur les 155 identifiants répétés.
+Le tableau suivant compare les annotations au sein des 155 identifiants répétés.
 
 | Texte | Sentiment | Identifiants répétés | Taux (%) |
 | --- | --- | ---: | ---: |
@@ -170,17 +116,9 @@ Les textes sont comparés à l’identique. Chaque identifiant répété compte 
 | Différent | Identique | 0 | 0,00 |
 | Différent | Différent | 0 | 0,00 |
 
-Le notebook contient un graphique comparant les taux de répétitions excédentaires et d’observations en groupe.
+Les **14 485 identifiants distincts** comprennent 155 identifiants répétés sur 310 lignes (2,12 %). Le texte concorde dans les 155 groupes, mais le sentiment diverge dans **18 groupes** (11,61 %).
 
-Le notebook contient aussi deux graphiques en anneau. Le premier répartit les **14 640 lignes** entre les **14 330** dont l’identifiant apparaît une seule fois (97,88 %) et les **310** dont l’identifiant est répété (2,12 %). Le second montre la cohérence pour chacun des **155 identifiants répétés**. Le texte et le sentiment sont identiques pour **137** groupes (88,39 %), tandis que **18** groupes (11,61 %) ont un texte identique et des sentiments différents.
-
-**Conclusion scientifique.** Les 14 640 lignes contiennent 14 485 `tweet_id` distincts. Les 155 identifiants répétés regroupent 310 lignes (2,12 %). Le texte est identique au sein de chacun de ces groupes, mais le sentiment diffère pour 18 identifiants (11,61 % des identifiants répétés). `tweet_id` identifie donc le tweet, tandis que plusieurs lignes peuvent représenter ce même tweet avec des annotations divergentes.
-
-**Recommandations.**
-
-- Dans une copie de travail destinée à la modélisation, conserver une observation par `tweet_id` lorsque le texte et le sentiment concordent. Vérifier ensuite l’unicité de la clé et documenter les effectifs avant et après traitement.
-- Réexaminer les 18 groupes aux sentiments divergents à partir des annotations et du contexte disponibles. Documenter tout arbitrage. Si le désaccord persiste, signaler ces groupes et comparer les résultats avec et sans eux, sans choisir automatiquement une étiquette.
-- Tant que des identifiants répétés subsistent, garder toutes les lignes d’un même `tweet_id` dans une seule partition et vérifier qu’aucun identifiant n’est partagé entre entraînement, validation et test. Appliquer aussi le regroupement par texte exact recommandé en section 2.4.2.
+Lors de la préparation, retenir une observation par identifiant pour les 137 groupes concordants et réexaminer les 18 autres sans attribuer automatiquement un sentiment.
 
 ### 2.4.4 — Validité et cohérence des données
 
