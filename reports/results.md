@@ -54,3 +54,22 @@ Les occurrences excédentaires sont celles qui suivent la première apparition d
 | text et airline_sentiment | 188 | 1,28% | 354 | 2,42% |
 
 Sur les 187 textes répétés, 25 sont associés à plusieurs sentiments. Les 155 identifiants répétés renvoient chacun à un texte identique, mais le sentiment varie pour 18 d’entre eux. Un identifiant répété ne garantit donc pas une annotation identique.
+
+## Qualité des textes
+
+Les caractères incluent les espaces. Chaque suite de caractères séparée par des blancs compte pour un mot, y compris une mention ou une URL. Les pourcentages portent sur les 14 640 tweets. Chaque tweet compte une seule fois par indicateur. Les mentions et hashtags sont recherchés en dehors des liens HTTP(S) ou commençant par `www.`.
+
+| Longueur | Minimum | Q1 (25 %) | Médiane | Q3 (75 %) | Maximum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Caractères | 12 | 77 | 114 | 136 | 186 |
+| Mots | 2 | 12 | 19 | 23 | 36 |
+
+| Indicateur | Effectif | Pourcentage |
+| --- | ---: | ---: |
+| Deux mots au maximum | 120 | 0,82% |
+| URL | 1173 | 8,01% |
+| Mention | 14640 | 100,00% |
+| Hashtag | 2355 | 16,09% |
+| Vide après exclusion des URL et mentions | 0 | 0,00% |
+
+La médiane est de 114 caractères et de 19 mots. Les 120 tweets courts ont tous deux mots et peuvent exprimer un sentiment, comme « @VirginAmerica Thanks! ». Tous les tweets contiennent une mention. Après exclusion temporaire des URL et des mentions, aucun texte ne se réduit à une chaîne vide ou à des espaces.
