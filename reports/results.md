@@ -25,3 +25,7 @@ Pandas identifie **11 colonnes textuelles** et **4 colonnes numériques**.
 | `tweet_created` | `str` |
 | `tweet_location` | `str` |
 | `user_timezone` | `str` |
+
+## Sélection des variables
+
+Le modèle utilise le texte du tweet (`text`) pour prédire le sentiment (`airline_sentiment`). Les 13 autres colonnes sont exclues de la modélisation.
