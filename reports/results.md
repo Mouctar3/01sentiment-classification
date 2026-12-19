@@ -2,11 +2,11 @@
 
 ## Chargement des données
 
-Le fichier contient **14 640 lignes et 15 colonnes**. Une ligne correspond à une annotation de tweet, plusieurs lignes pouvant décrire le même tweet.
+Les **14 640 lignes** et **15 colonnes** décrivent des annotations. Un même tweet peut donc contribuer plusieurs fois à l’évaluation du modèle.
 
 ## Structure des données
 
-Sur 15 colonnes, **11 sont textuelles et 4 numériques** (2 entiers et 2 scores de confiance). Le champ `tweet_id` est un identifiant entier et `tweet_created` une date stockée en texte.
+Les **11 colonnes textuelles** incluent la date de publication. Parmi les **4 colonnes numériques**, `tweet_id` sert à repérer les répétitions et sa valeur ne mesure aucune propriété du tweet.
 
 | Colonne | Type Pandas | Valeurs non nulles |
 | --- | --- | ---: |
@@ -26,7 +26,7 @@ Sur 15 colonnes, **11 sont textuelles et 4 numériques** (2 entiers et 2 scores 
 | `tweet_location` | `str` | 9 907 |
 | `user_timezone` | `str` | 9 820 |
 
-## Sélection des variables
+## Rôle et sélection des variables
 
 | Variable | Type | Signification | Rôle |
 |---|---|---|---|
@@ -46,7 +46,7 @@ Sur 15 colonnes, **11 sont textuelles et 4 numériques** (2 entiers et 2 scores 
 | `airline_sentiment_gold` | `str` | Sentiment de référence | Annotation à exclure de X |
 | `negativereason_gold` | `str` | Motif négatif de référence | Annotation à exclure de X |
 
-Utiliser **`text`** pour prédire **`airline_sentiment`**. Les 5 champs d’annotation complémentaires risquent de révéler la cible et doivent rester hors du modèle.
+Pour prédire **`airline_sentiment`**, retenir **`text`** comme seule entrée. Les cinq champs issus de l’annotation pourraient révéler la cible et fausser l’évaluation.
 
 ## Valeurs manquantes
 
@@ -76,9 +76,9 @@ Les taux suivants mesurent la part des motifs absents dans chaque classe de sent
 | `neutral` | 3 099 | 3 099 | 100,00 |
 | `positive` | 2 363 | 2 363 | 100,00 |
 
-Les **14 640 lignes** ont un texte et un sentiment, mais les coordonnées manquent dans 93,04 % des cas et les deux champs de référence dans plus de 99 % des cas.
+Les **14 640 lignes** ont un texte et un sentiment, alors que les coordonnées manquent dans 93,04 % des cas et les deux champs de référence dans plus de 99 % des cas.
 
-Le motif est renseigné pour les 9 178 tweets négatifs et absent pour les 5 462 autres (37,31 %). Conserver ces lignes pour éviter d’éliminer toutes les observations neutres et positives.
+Les **9 178** annotations négatives précisent toutes un motif. Conserver les **5 462** lignes sans motif (37,31 %), car elles regroupent toutes les annotations neutres et positives.
 
 ## Doublons et sentiments divergents
 
@@ -90,9 +90,9 @@ Les occurrences excédentaires excluent la première ligne de chaque groupe. Les
 | Textes strictement identiques | 213 | 1,45 | 400 | 2,73 |
 | Couples `text` et `airline_sentiment` | 188 | 1,28 | 354 | 2,42 |
 
-Les doublons complets représentent **36 occurrences excédentaires** (0,25 %), mais **400 lignes** (2,73 %) partagent leur texte avec au moins une autre ligne. Garder chaque texte dans une seule partition pour éviter de surestimer les performances.
+Les **36 répétitions de lignes complètes** (0,25 %) ne couvrent qu’une partie des répétitions de texte. Pour éviter de surestimer les performances, garder dans la même partition toutes les occurrences de chaque texte répété (**400 lignes**, soit 2,73 %).
 
-Parmi les 14 427 textes distincts, **25** (0,17 %) ont plusieurs sentiments. Examiner leur contexte avant tout arbitrage, car le modèle reçoit la même entrée pour des cibles différentes.
+Parmi les **14 427 textes distincts**, **25** (0,17 %) portent plusieurs sentiments. Examiner leur contexte avant de trancher, car le modèle reçoit une entrée identique pour des cibles différentes.
 
 ## Unicité des identifiants
 
@@ -116,9 +116,9 @@ Le tableau suivant compare les annotations au sein des 155 identifiants répét�
 | Différent | Identique | 0 | 0,00 |
 | Différent | Différent | 0 | 0,00 |
 
-Les **14 485 identifiants distincts** comprennent 155 identifiants répétés sur 310 lignes (2,12 %). Le texte concorde dans les 155 groupes, mais le sentiment diverge dans **18 groupes** (11,61 %).
+Sur **14 485 identifiants distincts**, **155** apparaissent deux fois et regroupent **310 lignes** (2,12 %). Le texte concorde dans chaque paire, mais le sentiment diverge dans **18 paires** (11,61 %).
 
-Lors de la préparation, retenir une observation par identifiant pour les 137 groupes concordants et réexaminer les 18 autres sans attribuer automatiquement un sentiment.
+Lors de la préparation, retenir une observation par identifiant pour les **137 paires concordantes** et réexaminer les 18 autres avant de choisir une étiquette.
 
 ### 2.4.4 — Validité et cohérence des données
 
