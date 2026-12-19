@@ -29,3 +29,15 @@ Pandas identifie **11 colonnes textuelles** et **4 colonnes numériques**.
 ## Sélection des variables
 
 Le modèle utilise le texte du tweet (`text`) pour prédire le sentiment (`airline_sentiment`). Les 13 autres colonnes sont exclues de la modélisation.
+
+## Qualité des données
+
+| Contrôle | Effectif | Pourcentage |
+| --- | ---: | ---: |
+| text manquant | 0 | 0,00 % |
+| airline_sentiment manquant | 0 | 0,00 % |
+| tweet_id manquant | 0 | 0,00 % |
+| Texte vide ou composé uniquement d’espaces | 0 | 0,00 % |
+| Sentiment renseigné hors des classes attendues | 0 | 0,00 % |
+
+Sur les 14 640 tweets, les trois colonnes contrôlées sont complètes. Aucun texte n’est vide ou composé uniquement d’espaces. Tous les sentiments appartiennent aux classes `negative`, `neutral` ou `positive`.
