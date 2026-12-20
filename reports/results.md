@@ -73,3 +73,15 @@ Les caractères incluent les espaces. Chaque suite de caractères séparée par 
 | Vide après exclusion des URL et mentions | 0 | 0,00% |
 
 La médiane est de 114 caractères et de 19 mots. Les 120 tweets courts ont tous deux mots et peuvent exprimer un sentiment, comme « @VirginAmerica Thanks! ». Tous les tweets contiennent une mention. Après exclusion temporaire des URL et des mentions, aucun texte ne se réduit à une chaîne vide ou à des espaces.
+
+## Déséquilibre des classes
+
+La répartition porte sur les 14 640 tweets du fichier d’origine.
+
+| Sentiment | Effectif | Pourcentage |
+| --- | ---: | ---: |
+| negative | 9178 | 62,69% |
+| neutral | 3099 | 21,17% |
+| positive | 2363 | 16,14% |
+
+La classe majoritaire `negative` compte 3,88 fois autant de tweets que la classe minoritaire `positive`. Prédire systématiquement `negative` donnerait 62,69 % de bonnes prédictions, sans identifier aucun tweet neutre ou positif. Le taux de réussite global doit donc être interprété avec les résultats par classe.
