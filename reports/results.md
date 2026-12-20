@@ -85,3 +85,13 @@ La répartition porte sur les 14 640 tweets du fichier d’origine.
 | positive | 2363 | 16,14% |
 
 La classe majoritaire `negative` compte 3,88 fois autant de tweets que la classe minoritaire `positive`. Prédire systématiquement `negative` donnerait 62,69 % de bonnes prédictions, sans identifier aucun tweet neutre ou positif. Le taux de réussite global doit donc être interprété avec les résultats par classe.
+
+## Synthèse et décisions
+
+| Constat | Risque | Décision pour la préparation |
+| --- | --- | --- |
+| `text`, `airline_sentiment` et `tweet_id` sont complets. Les trois classes sont valides. | Des colonnes liées à l’annotation pourraient révéler la cible. | Utiliser uniquement `text` comme entrée et `airline_sentiment` comme cible. Garder `tweet_id` pour les contrôles. |
+| 36 lignes sont des répétitions exactes excédentaires. | Un même tweet peut peser plusieurs fois ou apparaître dans plusieurs jeux. | Retenir une occurrence par ligne identique et regrouper les textes identiques dans un même jeu lors du découpage. |
+| Les sentiments divergent pour 25 textes et 18 identifiants répétés. | Garder arbitrairement la première annotation peut introduire des erreurs. | Examiner les conflits et documenter la règle d’arbitrage avant de fixer les étiquettes. |
+| 120 tweets ont deux mots. Aucun texte ne devient vide sans URL ni mention. | Un seuil de longueur peut éliminer des messages expressifs. | Conserver les textes courts et vérifier le contenu après toute transformation. |
+| `negative` représente 62,69 % des tweets et `positive` 16,14 %. | La classe minoritaire peut être sous-représentée dans certains jeux. | Viser un découpage stratifié en respectant les groupes de textes identiques, puis vérifier les proportions par jeu. |
