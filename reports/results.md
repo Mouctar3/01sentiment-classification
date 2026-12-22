@@ -95,3 +95,15 @@ La classe majoritaire `negative` compte 3,88 fois autant de tweets que la classe
 | Les sentiments divergent pour 25 textes et 18 identifiants répétés. | Garder arbitrairement la première annotation peut introduire des erreurs. | Examiner les conflits et documenter la règle d’arbitrage avant de fixer les étiquettes. |
 | 120 tweets ont deux mots. Aucun texte ne devient vide sans URL ni mention. | Un seuil de longueur peut éliminer des messages expressifs. | Conserver les textes courts et vérifier le contenu après toute transformation. |
 | `negative` représente 62,69 % des tweets et `positive` 16,14 %. | La classe minoritaire peut être sous-représentée dans certains jeux. | Viser un découpage stratifié en respectant les groupes de textes identiques, puis vérifier les proportions par jeu. |
+
+## Préparation des données
+
+La comparaison des 15 colonnes de `Tweets.csv` a permis de conserver une seule occurrence de chaque ligne strictement identique.
+
+| Indicateur | Nombre de lignes |
+| --- | ---: |
+| Avant suppression | 14 640 |
+| Après suppression | 14 604 |
+| Lignes retirées | 36 |
+
+La base de travail conserve `text` comme entrée et `airline_sentiment` comme cible. L’identifiant `tweet_id` sert uniquement aux contrôles.
