@@ -20,7 +20,7 @@ Si le lanceur `py` ne détecte pas l’installation, utiliser le chemin complet 
 
 ## Analyse locale
 
-Placer le fichier original dans `data/raw/Tweets.csv`. Les deux notebooks locaux utilisent [charger_donnees()](src/chargement.py) pour lire le CSV. Dans VS Code, sélectionner le noyau de `.venv` et exécuter les cellules dans l’ordre.
+Placer le fichier original dans `data/raw/Tweets.csv`. Les deux notebooks locaux utilisent [charger_donnees()](src/ingestion.py) pour lire le CSV. Dans VS Code, sélectionner le noyau de `.venv` et exécuter les cellules dans l’ordre.
 
 - `notebooks/data_understanding.ipynb` décrit la structure, la qualité des données et la répartition des sentiments.
 - `notebooks/data_preparation.ipynb` retire les doublons exacts sur les lignes complètes, puis conserve `text`, `airline_sentiment` et `tweet_id`. L’identifiant sert uniquement aux contrôles.
