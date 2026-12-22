@@ -42,8 +42,9 @@ __pycache__/
 ~$*
 /.vscode/
 
-# Notebook de travail contenant des extraits de donnees brutes
-/notebooks/01_data_understanding.ipynb
+# Notebooks de travail locaux
+/notebooks/data_understanding.ipynb
+/notebooks/data_preparation.ipynb
 
 # Données et artefacts générés
 /data/raw/*
