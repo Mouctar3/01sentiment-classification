@@ -107,3 +107,21 @@ La comparaison des 15 colonnes de `Tweets.csv` a permis de conserver une seule o
 | Lignes retirées | 36 |
 
 La base de travail conserve `text` comme entrée et `airline_sentiment` comme cible. L’identifiant `tweet_id` sert uniquement aux contrôles.
+
+### Conflits d'annotations
+
+Sur les 14 604 observations, 25 textes strictement identiques au sein de leur groupe sont associés à plusieurs sentiments. Ils regroupent 57 lignes. Chaque identifiant correspond à un seul texte.
+
+- 18 identifiants présentent plusieurs sentiments (36 lignes).
+- 8 textes présentent des sentiments différents entre identifiants distincts (23 lignes).
+
+Ces deux ensembles ont 2 lignes en commun. Elles appartiennent à un texte qui compte aussi une troisième ligne sous un autre identifiant. Le tableau attribue chaque texte entier à une seule catégorie.
+
+| Type de conflit | Textes | Identifiants distincts | Lignes |
+| --- | ---: | ---: | ---: |
+| Même identifiant uniquement | 17 | 17 | 34 |
+| Identifiants différents uniquement | 7 | 20 | 20 |
+| Les deux types | 1 | 2 | 3 |
+| **Total sans double compte** | **25** | **39** | **57** |
+
+Aucune observation n’a été supprimée ou corrigée lors de ce contrôle.
