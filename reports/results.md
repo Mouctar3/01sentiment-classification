@@ -138,3 +138,15 @@ Chaque texte oppose deux sentiments. Pour chacun, on retient le meilleur score o
 | Égalité entre sentiments | 2 | 0 | 0 | 0 |
 
 Aucun seuil de confiance n’a été appliqué. Toutes les annotations restent inchangées.
+
+### Impact des conflits d'annotations
+
+L’exclusion simulée des 57 lignes associées aux 25 textes conflictuels laisse 14 547 observations sur 14 604. La base de travail reste intacte.
+
+| Sentiment | Effectif avant | Effectif après | Lignes écartées | Avant (%) | Après (%) | Variation (points de pourcentage) | Part retirée de la classe (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| negative | 9 159 | 9 151 | 8 | 62,716 | 62,906 | +0,191 | 0,087 |
+| neutral | 3 091 | 3 070 | 21 | 21,165 | 21,104 | −0,061 | 0,679 |
+| positive | 2 354 | 2 326 | 28 | 16,119 | 15,990 | −0,129 | 1,189 |
+
+La classe positive perdrait la plus grande proportion de ses observations (1,189 %). La part de chaque sentiment dans l’ensemble varierait de moins de 0,2 point de pourcentage. Les variations sont calculées avant arrondi.
