@@ -150,3 +150,15 @@ L’exclusion simulée des 57 lignes associées aux 25 textes conflictuels laiss
 | positive | 2 354 | 2 326 | 28 | 16,119 | 15,990 | −0,129 | 1,189 |
 
 La classe positive perdrait la plus grande proportion de ses observations (1,189 %). La part de chaque sentiment dans l’ensemble varierait de moins de 0,2 point de pourcentage. Les variations sont calculées avant arrondi.
+
+### Mise à l'écart des conflits
+
+Les 25 textes conflictuels ont été mis à l’écart pour éviter d’associer des sentiments contradictoires à une même entrée. Le score de confiance ne départage pas toujours les annotations et la simulation montre que la part de chaque classe varie de moins de 0,2 point.
+
+| Ensemble | Observations |
+| --- | ---: |
+| Avant traitement | 14 604 |
+| Isolées dans `df_conflits` | 57 |
+| Retenues dans `df_prep` | 14 547 |
+
+Les deux ensembles sont disjoints et permettent de reconstituer toutes les lignes initiales avec leurs index et identifiants. Dans `df_prep`, chaque texte correspond à un seul sentiment. Les répétitions sans conflit sont conservées.
