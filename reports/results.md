@@ -125,3 +125,16 @@ Ces deux ensembles ont 2 lignes en commun. Elles appartiennent à un texte qui c
 | **Total sans double compte** | **25** | **39** | **57** |
 
 Aucune observation n’a été supprimée ou corrigée lors de ce contrôle.
+
+### Confiance des annotations
+
+Les 57 annotations des 25 textes conflictuels ont toutes un score de confiance compris entre 0 et 1 inclus. Aucun score ne manque. La correspondance a été vérifiée à partir des index et des trois colonnes de travail après dédoublonnage sur les 15 colonnes originales.
+
+Chaque texte oppose deux sentiments. Pour chacun, on retient le meilleur score observé. L’écart est la différence entre le plus élevé et le plus faible de ces deux scores.
+
+| Résultat par texte | Textes | Écart minimal | Écart médian | Écart maximal |
+| --- | ---: | ---: | ---: | ---: |
+| Un seul sentiment au maximum | 23 | 0,0056 | 0,3251 | 0,3734 |
+| Égalité entre sentiments | 2 | 0 | 0 | 0 |
+
+Aucun seuil de confiance n’a été appliqué. Toutes les annotations restent inchangées.
