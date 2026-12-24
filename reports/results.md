@@ -202,3 +202,21 @@ Chaque identifiant correspond à un seul texte et à un seul sentiment. Pour év
 | positive | 2 326 | 2 312 | 15,99 % | 16,00 % |
 
 Le premier passage retire 101 répétitions. Le second reproduit exactement les mêmes lignes dans le même ordre, avec les mêmes index.
+
+### Normalisation des textes
+
+La colonne `text_normalized` contient les textes après décodage des entités HTML et réduction des espaces. La colonne originale reste intacte. Le décodage exige un point-virgule final car, lors du contrôle initial, un second passage de `html.unescape` sans cette précaution transformait une négation en symbole.
+
+| Indicateur | Résultat |
+| --- | ---: |
+| Textes analysés | 14 446 |
+| Textes modifiés | 2 355 (16,30 %) |
+| Textes avec entités HTML | 714 |
+| Textes avec espaces superflus | 1 716 |
+| Textes cumulant les deux cas | 75 |
+| Textes devenus vides | 0 |
+| Textes distincts avant | 14 402 |
+| Textes distincts après | 14 399 |
+| Nouveaux textes en conflit | 1 |
+
+Deux lignes portant des sentiments différents ont désormais le même texte normalisé. Les deux annotations sont conservées. Le recalcul depuis les originaux et le second passage sur les textes normalisés reproduisent exactement le même résultat sur les 14 446 observations.
