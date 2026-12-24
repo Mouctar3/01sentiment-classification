@@ -162,3 +162,23 @@ Les 25 textes conflictuels ont été mis à l’écart pour éviter d’associer
 | Retenues dans `df_prep` | 14 547 |
 
 Les deux ensembles sont disjoints et permettent de reconstituer toutes les lignes initiales avec leurs index et identifiants. Dans `df_prep`, chaque texte correspond à un seul sentiment. Les répétitions sans conflit sont conservées.
+
+### Répétitions textuelles sans conflit
+
+Les 14 547 observations de `df_prep` contiennent 14 402 textes distincts. Parmi eux, 126 apparaissent plusieurs fois (0,87 %), avec un maximum de 5 apparitions. Ces groupes réunissent 271 lignes (1,86 % des observations), dont 145 occurrences au-delà de la première. Toutes sont conservées.
+
+| Sentiment | Textes répétés | Part des textes répétés | Lignes concernées | Part des lignes de la classe | Occurrences excédentaires |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| negative | 72 | 57,14 % | 144 | 1,57 % | 72 |
+| neutral | 21 | 16,67 % | 45 | 1,47 % | 24 |
+| positive | 33 | 26,19 % | 82 | 3,53 % | 49 |
+
+La classe négative compte le plus de textes répétés. La classe positive présente la plus forte proportion de lignes concernées.
+
+| Identifiants au sein du groupe | Textes répétés | Part des textes répétés | Lignes concernées | Occurrences excédentaires |
+| --- | ---: | ---: | ---: | ---: |
+| Même identifiant | 99 | 78,57 % | 198 | 99 |
+| Tous distincts | 25 | 19,84 % | 64 | 39 |
+| Mixtes | 2 | 1,59 % | 9 | 7 |
+
+Les groupes mixtes contiennent plusieurs identifiants dont au moins un se répète. Ils sont comptés séparément pour éviter tout double compte.
