@@ -182,3 +182,23 @@ La classe négative compte le plus de textes répétés. La classe positive pré
 | Mixtes | 2 | 1,59 % | 9 | 7 |
 
 Les groupes mixtes contiennent plusieurs identifiants dont au moins un se répète. Ils sont comptés séparément pour éviter tout double compte.
+
+### Traitement des répétitions
+
+Chaque identifiant correspond à un seul texte et à un seul sentiment. Pour éviter de compter plusieurs fois le même tweet, la première apparition de chaque identifiant est conservée avec son index original. Les textes identiques portant des identifiants différents restent dans la base.
+
+| Indicateur | Avant | Après |
+| --- | ---: | ---: |
+| Observations | 14 547 | 14 446 |
+| Identifiants distincts | 14 446 | 14 446 |
+| Textes distincts | 14 402 | 14 402 |
+| Identifiants répétés | 101 | 0 |
+| Textes en conflit | 0 | 0 |
+
+| Sentiment | Effectif avant | Effectif après | Part avant | Part après |
+| --- | ---: | ---: | ---: | ---: |
+| negative | 9 151 | 9 081 | 62,91 % | 62,86 % |
+| neutral | 3 070 | 3 053 | 21,10 % | 21,13 % |
+| positive | 2 326 | 2 312 | 15,99 % | 16,00 % |
+
+Le premier passage retire 101 répétitions. Le second reproduit exactement les mêmes lignes dans le même ordre, avec les mêmes index.
