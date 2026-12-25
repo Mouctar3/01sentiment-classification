@@ -213,10 +213,11 @@ La colonne `text_normalized` contient les textes après décodage des entités H
 | Textes modifiés | 2 355 (16,30 %) |
 | Textes avec entités HTML | 714 |
 | Textes avec espaces superflus | 1 716 |
-| Textes cumulant les deux cas | 75 |
 | Textes devenus vides | 0 |
 | Textes distincts avant | 14 402 |
 | Textes distincts après | 14 399 |
 | Nouveaux textes en conflit | 1 |
 
-Deux lignes portant des sentiments différents ont désormais le même texte normalisé. Les deux annotations sont conservées. Le recalcul depuis les originaux et le second passage sur les textes normalisés reproduisent exactement le même résultat sur les 14 446 observations.
+Deux lignes portant des sentiments différents ont désormais le même texte normalisé. Les deux annotations sont conservées.
+
+Un test sur une entité HTML doublement encodée a révélé qu’un seul décodage ne suffisait pas. La fonction décode désormais les entités complètes reconnues jusqu’à stabilisation. Le recalcul depuis les originaux et le second passage sur les textes normalisés reproduisent exactement le même résultat sur les 14 446 observations.

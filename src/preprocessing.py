@@ -25,12 +25,25 @@ def retirer_repetitions(df: pd.DataFrame) -> pd.DataFrame:
     return df.drop_duplicates(subset="tweet_id", keep="first").copy()
 
 
+_ENTITE = re.compile(r"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);")
+
+
+def _decoder_entite(motif: re.Match) -> str:
+    code = motif.group()
+    # Éviter le décodage partiel des noms inconnus et des paramètres d'URL.
+    if code.startswith("&#") or code[1:] in html.entities.html5:
+        return html.unescape(code)
+    return code
+
+
 def normaliser_texte(texte):
     """Décode les entités HTML et uniformise les espaces sans altérer les valeurs manquantes."""
     if pd.isna(texte):
         return texte
 
-    # Exiger le point-virgule pour préserver les fragments comme « &not ».
-    entites = r"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);"
-    decode = re.sub(entites, lambda motif: html.unescape(motif.group()), texte)
-    return " ".join(decode.split())
+    # Une entité décodée peut révéler une autre entité.
+    while True:
+        decode = _ENTITE.sub(_decoder_entite, texte)
+        if decode == texte:
+            return " ".join(decode.split())
+        texte = decode
