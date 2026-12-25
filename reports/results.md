@@ -221,3 +221,14 @@ La colonne `text_normalized` contient les textes après décodage des entités H
 Deux lignes portant des sentiments différents ont désormais le même texte normalisé. Les deux annotations sont conservées.
 
 Un test sur une entité HTML doublement encodée a révélé qu’un seul décodage ne suffisait pas. La fonction décode désormais les entités complètes reconnues jusqu’à stabilisation. Le recalcul depuis les originaux et le second passage sur les textes normalisés reproduisent exactement le même résultat sur les 14 446 observations.
+
+### Analyse du conflit après normalisation
+
+Un seul texte normalisé regroupe deux observations de sentiments différents. La réduction d’un double espace à un espace dans l’observation positive rend les deux textes identiques. Le décodage HTML ne modifie aucun des deux textes.
+
+| Sentiment | Observations | Score de confiance |
+| --- | ---: | ---: |
+| neutral | 1 | 0,6821 |
+| positive | 1 | 0,7030 |
+
+Les index conservés ont permis de retrouver les scores dans les données originales. Pour chaque ligne, l’identifiant, le texte et le sentiment correspondent à la source. Les deux observations et leurs annotations sont conservées.
