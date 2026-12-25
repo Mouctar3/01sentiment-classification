@@ -245,3 +245,18 @@ Les deux observations du seul texte en conflit sont conservées dans `df_conflit
 | Classes | 3 | 3 | 2 |
 
 Les deux ensembles ne partagent aucun index ni aucun texte normalisé. Une fois réunis dans l’ordre initial, ils reproduisent exactement les 14 446 observations, avec leurs index, leurs colonnes et leurs annotations.
+
+### Analyse des URL et des mentions
+
+Chaque pourcentage est calculé sur les tweets de la ligne. Les colonnes « Mention » et « URL » incluent les tweets contenant les deux. La détection couvre les liens commençant par `http://`, `https://` ou `www.` et ignore les signes `@` internes aux liens.
+
+| Sentiment | Tweets | Mention | URL | Les deux | Aucun |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| negative | 9 081 | 9 081 (100 %) | 444 (4,89 %) | 444 (4,89 %) | 0 (0 %) |
+| neutral | 3 052 | 3 052 (100 %) | 492 (16,12 %) | 492 (16,12 %) | 0 (0 %) |
+| positive | 2 311 | 2 311 (100 %) | 226 (9,78 %) | 226 (9,78 %) | 0 (0 %) |
+| Ensemble | 14 444 | 14 444 (100 %) | 1 162 (8,04 %) | 1 162 (8,04 %) | 0 (0 %) |
+
+La suppression simulée des URL et des mentions ne rend aucun texte vide. Le nombre de textes distincts passe de 14 398 à 14 281. Parmi les textes non vides, 13 regroupent désormais plusieurs sentiments distincts, soit 44 observations concernées.
+
+La simulation a été effectuée sur une série temporaire. La comparaison avec une copie initiale confirme que `df_prep` est inchangé.
