@@ -47,3 +47,13 @@ def normaliser_texte(texte):
         if decode == texte:
             return " ".join(decode.split())
         texte = decode
+
+
+def separer_conflits(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Renvoie les observations cohérentes puis celles en conflit après normalisation."""
+    if df[["text_normalized", "airline_sentiment"]].isna().any().any():
+        raise ValueError("Texte normalisé ou sentiment manquant.")
+
+    sentiments = df.groupby("text_normalized")["airline_sentiment"].nunique()
+    en_conflit = df["text_normalized"].isin(sentiments.index[sentiments > 1])
+    return df.loc[~en_conflit].copy(), df.loc[en_conflit].copy()

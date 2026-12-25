@@ -232,3 +232,16 @@ Un seul texte normalisé regroupe deux observations de sentiments différents. L
 | positive | 1 | 0,7030 |
 
 Les index conservés ont permis de retrouver les scores dans les données originales. Pour chaque ligne, l’identifiant, le texte et le sentiment correspondent à la source. Les deux observations et leurs annotations sont conservées.
+
+### Mise à l’écart des conflits après normalisation
+
+Les deux observations du seul texte en conflit sont conservées dans `df_conflits_normalisation`. Les trois classes restent représentées dans `df_prep`.
+
+| Indicateur | Avant | Après | À part |
+| --- | ---: | ---: | ---: |
+| Observations | 14 446 | 14 444 | 2 |
+| Textes normalisés distincts | 14 399 | 14 398 | 1 |
+| Textes en conflit | 1 | 0 | 1 |
+| Classes | 3 | 3 | 2 |
+
+Les deux ensembles ne partagent aucun index ni aucun texte normalisé. Une fois réunis dans l’ordre initial, ils reproduisent exactement les 14 446 observations, avec leurs index, leurs colonnes et leurs annotations.
