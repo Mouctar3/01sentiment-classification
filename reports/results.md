@@ -260,3 +260,19 @@ Chaque pourcentage est calculé sur les tweets de la ligne. Les colonnes « Ment
 La suppression simulée des URL et des mentions ne rend aucun texte vide. Le nombre de textes distincts passe de 14 398 à 14 281. Parmi les textes non vides, 13 regroupent désormais plusieurs sentiments distincts, soit 44 observations concernées.
 
 La simulation a été effectuée sur une série temporaire. La comparaison avec une copie initiale confirme que `df_prep` est inchangé.
+
+### Comparaison des stratégies de traitement
+
+La simulation reprend les mêmes règles de détection. Le remplacement substitue d’abord `URL` aux liens, puis `MENTION` aux mentions, et uniformise les espaces.
+
+| Indicateur | Conservation | Suppression | Remplacement |
+| --- | ---: | ---: | ---: |
+| Observations | 14 444 | 14 444 | 14 444 |
+| Textes distincts | 14 398 | 14 281 | 14 290 |
+| Textes vides | 0 | 0 | 0 |
+| Textes composés uniquement de marqueurs | 0 | 0 | 0 |
+| Textes non vides en conflit | 0 | 13 | 12 |
+| Observations en conflit | 0 | 44 | 41 |
+| Part des observations en conflit | 0,00 % | 0,30 % | 0,28 % |
+
+Les pourcentages portent sur les 14 444 observations. Les trois stratégies ont été comparées sans modifier les données de travail.
