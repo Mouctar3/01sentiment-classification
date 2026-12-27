@@ -276,3 +276,11 @@ La simulation reprend les mêmes règles de détection. Le remplacement substitu
 | Part des observations en conflit | 0,00 % | 0,30 % | 0,28 % |
 
 Les pourcentages portent sur les 14 444 observations. Les trois stratégies ont été comparées sans modifier les données de travail.
+
+### Cr?ation des variantes textuelles
+
+Les trois variantes reproduisent exactement les simulations du tableau pr?c?dent, ligne par ligne et lors d?une seconde application ? la m?me source. Sur 14 444 observations, la conservation, la suppression et le remplacement donnent respectivement 14 398, 14 281 et 14 290 textes distincts, dont 0, 13 et 12 en conflit. Aucun texte vide ou compos? uniquement de marqueurs. Les identifiants, l?index, les sentiments et les textes initiaux restent inchang?s.
+
+Nous conservons les trois variantes pour comparer leurs performances lors de la mod?lisation. Les colonnes `text_removed` et `text_replaced` d?rivent ind?pendamment de `text_normalized`.
+
+Pour pr?venir les fuites de donn?es, la future s?paration devra regrouper dans un m?me ensemble les observations dont le texte est identique dans au moins une variante, y compris par transitivit?. Les trois strat?gies partageront ainsi la m?me partition.

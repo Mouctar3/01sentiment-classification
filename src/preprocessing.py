@@ -57,3 +57,37 @@ def separer_conflits(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     sentiments = df.groupby("text_normalized")["airline_sentiment"].nunique()
     en_conflit = df["text_normalized"].isin(sentiments.index[sentiments > 1])
     return df.loc[~en_conflit].copy(), df.loc[en_conflit].copy()
+
+
+# Apr?s le pr?fixe, la classe finale exclut la ponctuation de fin de phrase.
+# Les hashtags et emojis restent hors des caract?res admis dans le lien.
+_URL = re.compile(
+    r"(?:https?://|www\.)[a-z0-9][a-z0-9._~:/?@!$&*+,;=%-]*[a-z0-9_~/%=-]",
+    re.IGNORECASE | re.ASCII,
+)
+# Le @ ne doit pas suivre un caract?re de mot, pour ?pargner les adresses mail.
+# Le nom accepte les lettres ASCII, les chiffres et le soulignement.
+_MENTION = re.compile(r"(?<!\w)@[A-Za-z0-9_]+")
+
+
+def _traiter_mentions_url(texte, lien, mention):
+    """Renvoie le texte avec les substituts lien et mention, ou la valeur manquante re?ue."""
+    if pd.isna(texte):
+        return texte
+
+    # Un @ interne ? une URL risquerait de passer pour une mention.
+    texte = _URL.sub(lien, texte)
+    texte = _MENTION.sub(mention, texte)
+    return " ".join(texte.split())
+
+
+def supprimer_mentions_url(texte):
+    """Renvoie le texte fourni sans URL ni mentions et conserve les valeurs manquantes."""
+    # Un espace ?vite de fusionner les fragments de part et d?autre du motif.
+    return _traiter_mentions_url(texte, " ", " ")
+
+
+def remplacer_mentions_url(texte):
+    """Renvoie le texte fourni avec les marqueurs URL et MENTION, ou la valeur manquante re?ue."""
+    # Garder la pr?sence et le type du motif sans exposer son identit? au mod?le.
+    return _traiter_mentions_url(texte, "URL", "MENTION")
