@@ -277,10 +277,12 @@ La simulation reprend les mêmes règles de détection. Le remplacement substitu
 
 Les pourcentages portent sur les 14 444 observations. Les trois stratégies ont été comparées sans modifier les données de travail.
 
-### Cr?ation des variantes textuelles
+### Création des variantes textuelles
 
-Les trois variantes reproduisent exactement les simulations du tableau pr?c?dent, ligne par ligne et lors d?une seconde application ? la m?me source. Sur 14 444 observations, la conservation, la suppression et le remplacement donnent respectivement 14 398, 14 281 et 14 290 textes distincts, dont 0, 13 et 12 en conflit. Aucun texte vide ou compos? uniquement de marqueurs. Les identifiants, l?index, les sentiments et les textes initiaux restent inchang?s.
+Un fragment accolé à une URL (`https://abc.com#section`) est désormais traité avec le lien. Un hashtag séparé par une espace reste intact. La comparaison avant et après correction sur les 14 444 textes ne révèle aucune différence pour la suppression ou le remplacement. Les résultats du tableau restent inchangés.
 
-Nous conservons les trois variantes pour comparer leurs performances lors de la mod?lisation. Les colonnes `text_removed` et `text_replaced` d?rivent ind?pendamment de `text_normalized`.
+Les trois variantes reproduisent exactement les simulations du tableau précédent, ligne par ligne et lors d’une seconde application à la même source. Sur 14 444 observations, la conservation, la suppression et le remplacement donnent respectivement 14 398, 14 281 et 14 290 textes distincts, dont 0, 13 et 12 en conflit. Aucun texte vide ou composé uniquement de marqueurs. Les identifiants, l’index, les sentiments et les textes initiaux restent inchangés.
 
-Pour pr?venir les fuites de donn?es, la future s?paration devra regrouper dans un m?me ensemble les observations dont le texte est identique dans au moins une variante, y compris par transitivit?. Les trois strat?gies partageront ainsi la m?me partition.
+Nous conservons les trois variantes pour comparer leurs performances lors de la modélisation. Les colonnes `text_removed` et `text_replaced` dérivent indépendamment de `text_normalized`.
+
+Pour prévenir les fuites de données, la future séparation devra regrouper dans un même ensemble les observations dont le texte est identique dans au moins une variante, y compris par transitivité. Les trois stratégies partageront ainsi la même partition.

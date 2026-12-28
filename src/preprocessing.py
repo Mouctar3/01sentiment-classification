@@ -59,35 +59,41 @@ def separer_conflits(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     return df.loc[~en_conflit].copy(), df.loc[en_conflit].copy()
 
 
-# Apr?s le pr?fixe, la classe finale exclut la ponctuation de fin de phrase.
-# Les hashtags et emojis restent hors des caract?res admis dans le lien.
-_URL = re.compile(
-    r"(?:https?://|www\.)[a-z0-9][a-z0-9._~:/?@!$&*+,;=%-]*[a-z0-9_~/%=-]",
+# Un # accolé au lien introduit un fragment. Un espace termine le lien
+# avant un hashtag indépendant. La classe finale exclut la ponctuation usuelle.
+MOTIF_URL = re.compile(
+    r"(?:https?://|www\.)[a-z0-9][a-z0-9._~:/?#@!$&*+,;=%-]*[a-z0-9_~/%=-]",
     re.IGNORECASE | re.ASCII,
 )
-# Le @ ne doit pas suivre un caract?re de mot, pour ?pargner les adresses mail.
-# Le nom accepte les lettres ASCII, les chiffres et le soulignement.
-_MENTION = re.compile(r"(?<!\w)@[A-Za-z0-9_]+")
+# Exclure les @ précédés d’un caractère de mot protège les adresses courantes.
+# Le nom de compte accepte les lettres ASCII, les chiffres et le soulignement.
+MOTIF_MENTION = re.compile(r"(?<!\w)@[A-Za-z0-9_]+")
 
 
 def _traiter_mentions_url(texte, lien, mention):
-    """Renvoie le texte avec les substituts lien et mention, ou la valeur manquante re?ue."""
+    """Remplace les URL par lien et les mentions par mention dans le texte fourni.
+
+    Renvoie le texte aux espaces uniformisés ou la valeur manquante initiale.
+    """
     if pd.isna(texte):
         return texte
 
-    # Un @ interne ? une URL risquerait de passer pour une mention.
-    texte = _URL.sub(lien, texte)
-    texte = _MENTION.sub(mention, texte)
+    # Traiter les liens en premier pour éviter de confondre un @ interne avec une mention.
+    texte = MOTIF_URL.sub(lien, texte)
+    texte = MOTIF_MENTION.sub(mention, texte)
     return " ".join(texte.split())
 
 
 def supprimer_mentions_url(texte):
-    """Renvoie le texte fourni sans URL ni mentions et conserve les valeurs manquantes."""
-    # Un espace ?vite de fusionner les fragments de part et d?autre du motif.
+    """Renvoie le texte fourni sans URL ni mentions et préserve les valeurs manquantes."""
+    # Un espace évite de fusionner les mots de part et d’autre du motif.
     return _traiter_mentions_url(texte, " ", " ")
 
 
 def remplacer_mentions_url(texte):
-    """Renvoie le texte fourni avec les marqueurs URL et MENTION, ou la valeur manquante re?ue."""
-    # Garder la pr?sence et le type du motif sans exposer son identit? au mod?le.
+    """Remplace les liens et les mentions du texte par URL et MENTION.
+
+    Renvoie le texte transformé ou la valeur manquante initiale.
+    """
+    # Les marqueurs conservent le type d’indice sans identifier le compte ou le lien.
     return _traiter_mentions_url(texte, "URL", "MENTION")
