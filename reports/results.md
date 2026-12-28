@@ -286,3 +286,45 @@ Les trois variantes reproduisent exactement les simulations du tableau précéde
 Nous conservons les trois variantes pour comparer leurs performances lors de la modélisation. Les colonnes `text_removed` et `text_replaced` dérivent indépendamment de `text_normalized`.
 
 Pour prévenir les fuites de données, la future séparation devra regrouper dans un même ensemble les observations dont le texte est identique dans au moins une variante, y compris par transitivité. Les trois stratégies partageront ainsi la même partition.
+
+### Analyse des hashtags
+
+Sur 14 444 tweets normalisés, 2 349 (16,26 %) contiennent au moins un hashtag et 686 en contiennent plusieurs. Les 3 464 occurrences correspondent à 2 022 hashtags distincts après regroupement des variantes de casse. Les fragments d’URL sont exclus. Chaque répétition compte dans les fréquences.
+
+| Sentiment | Tweets | Avec hashtag | Part dans la classe |
+| --- | ---: | ---: | ---: |
+| Négatif | 9 081 | 1 507 | 16,60 % |
+| Neutre | 3 052 | 409 | 13,40 % |
+| Positif | 2 311 | 433 | 18,74 % |
+
+Les 15 hashtags les plus fréquents sont classés par nombre d’occurrences.
+
+| Hashtag | Occurrences |
+| --- | ---: |
+| #destinationdragons | 81 |
+| #fail | 68 |
+| #jetblue | 48 |
+| #unitedairlines | 45 |
+| #customerservice | 36 |
+| #usairways | 29 |
+| #neveragain | 27 |
+| #americanairlines | 26 |
+| #united | 26 |
+| #usairwaysfail | 26 |
+| #disappointed | 25 |
+| #travel | 22 |
+| #help | 21 |
+| #avgeek | 21 |
+| #badservice | 20 |
+
+| Indicateur | Conservation | Suppression complète | Retrait du symbole # |
+| --- | ---: | ---: | ---: |
+| Textes distincts | 14 398 | 14 396 | 14 398 |
+| Textes vides | 0 | 0 | 0 |
+| Sans contenu résiduel | 0 | 0 | 0 |
+| Textes en conflit | 0 | 0 | 0 |
+| Observations conflictuelles | 0 | 0 | 0 |
+
+Le contrôle du contenu résiduel exclut temporairement les URL, les mentions et les hashtags encore présents dans chaque variante. Après retrait du seul symbole, le mot reste du contenu. Un emoji ou un signe de ponctuation suffit à rendre le résidu non vide.
+
+La suppression complète réduit de deux le nombre de textes distincts. Aucune simulation ne crée de conflit d’annotations. Les trois stratégies restent exploratoires et les colonnes de travail sont inchangées.
