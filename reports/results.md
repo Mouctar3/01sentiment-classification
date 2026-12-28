@@ -328,3 +328,24 @@ Les 15 hashtags les plus fréquents sont classés par nombre d’occurrences.
 Le contrôle du contenu résiduel exclut temporairement les URL, les mentions et les hashtags encore présents dans chaque variante. Après retrait du seul symbole, le mot reste du contenu. Un emoji ou un signe de ponctuation suffit à rendre le résidu non vide.
 
 La suppression complète réduit de deux le nombre de textes distincts. Aucune simulation ne crée de conflit d’annotations. Les trois stratégies restent exploratoires et les colonnes de travail sont inchangées.
+
+### Structure des hashtags
+
+Après exclusion des URL et de leurs fragments, les pourcentages portent sur 3 464 occurrences, répétitions comprises, ou sur 2 196 graphies distinctes, casse préservée. Le regroupement des variantes de casse ramène ce second total à 2 022 dans l’analyse précédente.
+
+| Catégorie exclusive | Occurrences | Part | Graphies distinctes | Part |
+| --- | ---: | ---: | ---: | ---: |
+| Minuscules | 2 040 | 58,89 % | 1 254 | 57,10 % |
+| Majuscules | 263 | 7,59 % | 162 | 7,38 % |
+| Majuscule initiale uniquement | 283 | 8,17 % | 183 | 8,33 % |
+| CamelCase possible | 659 | 19,02 % | 425 | 19,35 % |
+| Autres | 219 | 6,32 % | 172 | 7,83 % |
+
+Le classement privilégie les lettres de casse uniforme. Une majuscule initiale doit suivre immédiatement le symbole # et être suivie d’au moins une minuscule sans autre majuscule. Une transition directe de minuscule à majuscule signale un CamelCase possible. Les formes restantes, y compris celles sans lettre à casse, relèvent des autres formes.
+
+| Propriété indépendante | Occurrences | Part | Graphies distinctes | Part |
+| --- | ---: | ---: | ---: | ---: |
+| Au moins un chiffre | 340 | 9,82 % | 286 | 13,02 % |
+| Au moins un tiret bas | 0 | 0,00 % | 0 | 0,00 % |
+
+Une segmentation fondée sur les majuscules pourrait concerner 425 graphies, soit 659 occurrences. La transition indique une frontière possible entre mots sans la garantir. Les graphies entièrement minuscules peuvent également réunir plusieurs mots.
