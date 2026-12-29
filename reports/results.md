@@ -349,3 +349,16 @@ Le classement privilégie les lettres de casse uniforme. Une majuscule initiale 
 | Au moins un tiret bas | 0 | 0,00 % | 0 | 0,00 % |
 
 Une segmentation fondée sur les majuscules pourrait concerner 425 graphies, soit 659 occurrences. La transition indique une frontière possible entre mots sans la garantir. Les graphies entièrement minuscules peuvent également réunir plusieurs mots.
+
+### Simulation de la segmentation des hashtags
+
+Les hashtags comportant une transition minuscule–majuscule apparaissent dans 580 tweets, soit 4,02 % des 14 444 tweets et 24,69 % des 2 349 tweets avec hashtags. Les 659 occurrences segmentées correspondent exactement aux 659 occurrences détectées précédemment. Une occurrence compte une seule fois, même si plusieurs espaces sont insérés.
+
+| Indicateur | Conservation | Retrait du # | Retrait du # et segmentation |
+| --- | ---: | ---: | ---: |
+| Textes distincts | 14 398 | 14 398 | 14 398 |
+| Textes vides | 0 | 0 | 0 |
+| Nouveaux conflits d’annotations | 0 | 0 | 0 |
+| Observations conflictuelles | 0 | 0 | 0 |
+
+La simulation conserve la casse et exclut les URL et leurs fragments. Elle insère un espace uniquement entre une minuscule et une majuscule à l’intérieur des hashtags. Cette règle peut scinder un nom propre ou manquer une frontière entre deux majuscules, notamment après un sigle. Les mots accolés en minuscules restent groupés. L’absence de nouveaux conflits ne garantit donc pas la qualité linguistique des coupures.
