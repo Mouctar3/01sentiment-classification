@@ -543,3 +543,52 @@ Les trois stratégies conservent les 14 444 observations. Chaque URL, mention, e
 Les liens et mentions sont isolés avant la détection pour éviter les faux positifs dans les protocoles et fragments. La bibliothèque `emoji` 2.16.0 repère les séquences Unicode et fournit leurs descriptions anglaises. Certaines graphies reconnues ont aussi un usage typographique. Les expressions régulières décrivent un répertoire limité d’émoticônes et peuvent confondre ponctuation et visages.
 
 La suppression rend identiques deux textes de sentiments différents. La description regroupe certaines graphies sans créer de conflit dans cet échantillon. Les marqueurs décrivent la forme sans attribuer de sentiment. Ils ne restituent pas nécessairement l’intention ou l’ironie et leur effet sur la classification reste à mesurer.
+
+### Analyse des négations
+
+#### Présence par sentiment
+
+Sur 14 444 tweets normalisés après segmentation des hashtags, 4 756 contiennent au moins une négation détectée (32,93 %), pour 5 754 occurrences. Les apostrophes et la ponctuation sont conservées. Chaque pourcentage utilise l’effectif de sa colonne. Les lignes se recoupent et chaque tweet compte une fois par indicateur.
+
+| Indicateur | Ensemble (14 444) | Négatif (9 081) | Neutre (3 052) | Positif (2 311) |
+| --- | ---: | ---: | ---: | ---: |
+| Au moins une négation | 4 756 (32,93 %) | 4 048 (44,58 %) | 441 (14,45 %) | 267 (11,55 %) |
+| Au moins deux occurrences | 886 (6,13 %) | 814 (8,96 %) | 56 (1,83 %) | 16 (0,69 %) |
+| Au moins une contraction négative | 1 934 (13,39 %) | 1 633 (17,98 %) | 188 (6,16 %) | 113 (4,89 %) |
+
+#### Formes les plus fréquentes
+
+La recherche porte sur des mots entiers et exclut les URL avec leurs fragments, les mentions et les marqueurs techniques. Chaque correspondance compte une seule fois. Ainsi, « cannot » ne contribue pas au total de « not ». Le classement regroupe les variantes de casse et les apostrophes droites et typographiques.
+
+| Forme | Occurrences |
+| --- | ---: |
+| not | 1 575 |
+| no | 1 501 |
+| can't | 536 |
+| don't | 461 |
+| never | 330 |
+| didn't | 200 |
+| doesn't | 167 |
+| won't | 165 |
+| nothing | 158 |
+| isn't | 96 |
+| haven't | 95 |
+| couldn't | 95 |
+| wasn't | 89 |
+| wouldn't | 53 |
+| cannot | 51 |
+
+#### Simulation du développement des contractions
+
+| Stratégie | Textes modifiés | Distincts avant → après | Vocabulaire | Vides | Nouveaux conflits | Observations concernées |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Conservation | 0 | 14 398 → 14 398 | 18 372 | 0 | 0 | 0 |
+| Développement | 1 933 | 14 398 → 14 398 | 18 330 | 0 | 0 | 0 |
+
+Les deux stratégies conservent les 14 444 observations. Le même découpage sensible à la casse traite chaque élément technique et chaque mot à apostrophe interne comme un jeton. Il compte les autres signes non blancs séparément. Le développement réduit le vocabulaire de 42 formes distinctes sans créer de conflit entre annotations.
+
+Le dictionnaire conserve les formes simples et les trois occurrences de « ain’t », dont l’auxiliaire dépend du contexte. Un seul des 1 934 tweets avec contraction ne contient aucune contraction développable, ce qui explique les 1 933 textes modifiés.
+
+#### Limites de l’interprétation
+
+Les négations sont plus fréquentes dans la classe négative, mais apparaissent aussi dans 267 tweets positifs. Une négation peut exprimer l’absence de problème et « not only » peut introduire une appréciation favorable. La construction « neither … nor » compte pour deux occurrences lexicales. Les graphies sans apostrophe ou absentes du dictionnaire peuvent échapper à la détection. Cette méthode ne détermine ni la portée de la négation ni le sentiment du tweet.
