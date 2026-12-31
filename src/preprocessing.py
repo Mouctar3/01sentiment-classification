@@ -97,3 +97,35 @@ def remplacer_mentions_url(texte):
     """
     # Les marqueurs conservent le type d’indice sans identifier le compte ou le lien.
     return _traiter_mentions_url(texte, "URL", "MENTION")
+
+
+# Consommer le lien entier avant de chercher un # protège aussi son fragment.
+# Limiter les options ASCII du motif URL à cette branche garde les accents dans \w.
+_URL_OU_HASHTAG = re.compile(rf"(?ai:{MOTIF_URL.pattern})|#(?P<mot>\w+)")
+
+
+def segmenter_hashtags(texte):
+    """Retire les # des hashtags et espace les transitions minuscule–majuscule.
+
+    Conserve les URL, les mentions, les espaces existants et les valeurs manquantes.
+    """
+    if pd.isna(texte):
+        return texte
+
+    def segmenter(correspondance):
+        mot = correspondance["mot"]
+        if mot is None:
+            return correspondance.group()
+
+        # Les tests Unicode reconnaissent les lettres accentuées. Comparer les
+        # voisins évite de couper les sigles ou de séparer un chiffre du mot.
+        resultat = [mot[0]]
+        for gauche, droite in zip(mot, mot[1:]):
+            if gauche.islower() and droite.isupper():
+                resultat.append(" ")
+            resultat.append(droite)
+        return "".join(resultat)
+
+    # Une substitution locale laisse intacts les espaces et la ponctuation
+    # autour des hashtags, y compris les retours à la ligne.
+    return _URL_OU_HASHTAG.sub(segmenter, texte)

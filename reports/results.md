@@ -362,3 +362,17 @@ Les hashtags comportant une transition minuscule–majuscule apparaissent dans 5
 | Observations conflictuelles | 0 | 0 | 0 |
 
 La simulation conserve la casse et exclut les URL et leurs fragments. Elle insère un espace uniquement entre une minuscule et une majuscule à l’intérieur des hashtags. Cette règle peut scinder un nom propre ou manquer une frontière entre deux majuscules, notamment après un sigle. Les mots accolés en minuscules restent groupés. L’absence de nouveaux conflits ne garantit donc pas la qualité linguistique des coupures.
+
+### Validation de `segmenter_hashtags()`
+
+Sur les 14 444 tweets, la fonction reproduit la simulation ligne par ligne pour les trois variantes. Le notebook conserve les colonnes d’origine et place les résultats dans un tableau séparé.
+
+| Variante | Tweets modifiés | Textes distincts avant | Textes distincts après | Écarts avec la simulation |
+| --- | ---: | ---: | ---: | ---: |
+| `text_normalized` | 2 349 | 14 398 | 14 398 | 0 |
+| `text_removed` | 2 349 | 14 281 | 14 280 | 0 |
+| `text_replaced` | 2 349 | 14 290 | 14 289 | 0 |
+
+Sur `text_normalized`, le retrait du # modifie 2 349 tweets. Parmi eux, 580 contiennent les 659 occurrences où la fonction insère au moins un espace. Les tweets et les occurrences correspondent exactement à ceux repérés lors de la simulation.
+
+Dans chacune des deux autres variantes, deux textes auparavant distincts deviennent identiques sans réunir de sentiments divergents. Sur les trois variantes, une nouvelle exécution sur les entrées reproduit les mêmes résultats et un second passage sur les sorties les laisse inchangées.
