@@ -129,3 +129,32 @@ def segmenter_hashtags(texte):
     # Une substitution locale laisse intacts les espaces et la ponctuation
     # autour des hashtags, y compris les retours à la ligne.
     return _URL_OU_HASHTAG.sub(segmenter, texte)
+
+
+# Reconnaître le lien entier avant les mentions protège son chemin et son
+# fragment. Seule la branche URL ignore la casse : les marqueurs techniques
+# doivent être des mots autonomes écrits exactement en capitales.
+_PROTECTION_CASSE = re.compile(
+    rf"(?ai:{MOTIF_URL.pattern})|{MOTIF_MENTION.pattern}|\b(?:MENTION|URL)\b"
+)
+
+
+def convertir_minuscules(texte):
+    """Convertit en minuscules le texte hors URL, mentions et marqueurs URL et MENTION.
+
+    Renvoie toute valeur manquante telle quelle. Cette étape facultative
+    s'applique après la segmentation des hashtags pour conserver leurs frontières.
+    """
+    if pd.isna(texte):
+        return texte
+
+    # Recopier les éléments protégés à l'identique, sans découper sur les
+    # espaces : les séparateurs, retours à la ligne et signes restent en place.
+    morceaux = []
+    debut = 0
+    for element in _PROTECTION_CASSE.finditer(texte):
+        morceaux.append(texte[debut:element.start()].lower())
+        morceaux.append(element.group())
+        debut = element.end()
+    morceaux.append(texte[debut:].lower())
+    return "".join(morceaux)

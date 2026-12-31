@@ -436,4 +436,16 @@ Un conflit correspond à un texte associé à plusieurs sentiments. Pour chaque 
 
 Des conflits existants peuvent fusionner. La variation nette de leur nombre sous-estime alors les nouveaux conflits. Dans `text_removed`, quatre observations forment deux nouveaux conflits et trois autres rejoignent des groupes déjà conflictuels.
 
-La réduction du vocabulaire dépend de la tokenisation retenue. Elle ne permet pas de conclure à un gain de performance pour la classification. La conversion efface aussi des distinctions de sens ou d’emphase possibles. Elle reste au stade de la simulation.
+La réduction du vocabulaire dépend de la tokenisation retenue. Elle ne permet pas de conclure à un gain de performance pour la classification. La conversion efface aussi des distinctions de sens ou d’emphase possibles.
+
+#### Validation de la conversion en minuscules
+
+La fonction facultative `convertir_minuscules()` reproduit la simulation ligne par ligne après la segmentation des hashtags. Sur chacune des trois variantes, elle modifie 12 402 des 14 444 textes sans produire de texte vide.
+
+| Variante | Vocabulaire après conversion | Textes distincts | Conflits d’annotations | Écarts avec la simulation |
+| --- | ---: | ---: | ---: | ---: |
+| `text_normalized` | 15 001 | 14 387 | 2 | 0 |
+| `text_removed` | 12 916 | 14 261 | 14 | 0 |
+| `text_replaced` | 12 919 | 14 270 | 14 | 0 |
+
+Les URL et leurs fragments, les mentions et les marqueurs techniques restent identiques. Des tests complémentaires vérifient la conservation des valeurs manquantes et des séparateurs. Sur les trois variantes, une nouvelle exécution reproduit les résultats et un second passage sur les sorties ne les modifie plus. Les séries segmentées et toutes les colonnes de `df_prep` restent intactes.
