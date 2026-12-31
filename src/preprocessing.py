@@ -219,7 +219,11 @@ _FORMES_VISAGES = {
     "straight_mouth": r":-?\|",
     "tear": r":['’]-?[()]",
     "star_mouth": r":-?\*+",
-    "heart": r"</?3+(?!\d)",
+    # La barre distingue le cœur brisé du cœur simple. Deux groupes nommés
+    # préservent cette nuance sans attribuer de sentiment. Accepter les 3
+    # répétés, mais jamais le début d’un nombre comme dans <30.
+    "broken_heart": r"</3+(?!\d)",
+    "heart": r"<3+(?!\d)",
     "raised_eyes": r"\^_+\^",
     "tear_eyes": r"(?<!\w)[Tt]_[Tt](?!\w)",
 }

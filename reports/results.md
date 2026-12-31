@@ -476,13 +476,13 @@ Chaque stratégie conserve les 14 444 observations de chaque variante segmentée
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | `text_normalized` | Conservation | 0 | 14 398 → 14 398 | 18 372 | 0 | 0 |
 | `text_normalized` | Suppression générale | 13 305 | 14 398 → 14 360 | 18 091 | 7 | 26 |
-| `text_normalized` | Sélectif | 10 729 | 14 398 → 14 389 | 18 353 | 0 | 0 |
+| `text_normalized` | Sélectif | 10 728 | 14 398 → 14 389 | 18 353 | 0 | 0 |
 | `text_removed` | Conservation | 0 | 14 280 → 14 280 | 16 287 | 0 | 0 |
 | `text_removed` | Suppression générale | 13 305 | 14 280 → 14 224 | 16 006 | 7 | 24 |
-| `text_removed` | Sélectif | 10 729 | 14 280 → 14 261 | 16 268 | 0 | 0 |
+| `text_removed` | Sélectif | 10 728 | 14 280 → 14 261 | 16 268 | 0 | 0 |
 | `text_replaced` | Conservation | 0 | 14 289 → 14 289 | 16 290 | 0 | 0 |
 | `text_replaced` | Suppression générale | 13 305 | 14 289 → 14 237 | 16 009 | 7 | 23 |
-| `text_replaced` | Sélectif | 10 729 | 14 289 → 14 273 | 16 271 | 0 | 0 |
+| `text_replaced` | Sélectif | 10 728 | 14 289 → 14 273 | 16 271 | 0 | 0 |
 
 Un nouveau conflit réunit plusieurs sentiments sans provenir d’un groupe déjà conflictuel dans la variante de départ. La dernière colonne compte toutes les observations de ces nouveaux groupes. La suppression générale crée sept nouveaux conflits par variante. Le traitement sélectif réduit aussi le nombre de textes distincts, sans créer de nouveau conflit selon ce critère.
 
@@ -536,7 +536,7 @@ La détection recense 987 occurrences d’emojis pour 123 graphies distinctes et
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Conservation | 0 | 14 398 | 0 | 18 148 | 0 | 0 |
 | Suppression | 849 | 14 392 | 0 | 18 000 | 1 | 2 |
-| Description anglaise | 849 | 14 397 | 0 | 18 129 | 0 | 0 |
+| Description anglaise | 849 | 14 397 | 0 | 18 130 | 0 | 0 |
 
 Les trois stratégies conservent les 14 444 observations. Chaque URL, mention, emoji ou émoticône reconnu forme un jeton. Le reste est découpé en suites de caractères de mot et en signes non blancs isolés, sans changer la casse. Les marqueurs descriptifs utilisent des traits de soulignement pour rester des jetons entiers.
 
@@ -603,9 +603,9 @@ Chaque fonction reçoit les mêmes 14 444 textes normalisés après segmentation
 | --- | ---: | ---: | ---: |
 | Développement des contractions | 1 933 | 1 933 | 0 |
 | Description des emojis et émoticônes | 849 | 849 | 0 |
-| Ponctuation sélective | 10 729 | 10 728 | 1 |
+| Ponctuation sélective | 10 728 | 10 728 | 0 |
 
-La simulation de ponctuation retirait la barre de `</3` et produisait `< 3` avec un espace. La fonction protège aussi les émoticônes reconnues lors de l’analyse suivante. Elle conserve donc le cœur brisé sur la seule ligne concernée. Les deux décomptes sont conservés pour rendre cet écart explicite.
+La simulation de ponctuation protège désormais `</3` comme le faisait déjà le module. Elle modifie 10 728 textes par variante contre 10 729 auparavant. L’écart d’une ligne avec le module disparaît.
 
 #### Essai combiné
 
@@ -613,9 +613,9 @@ Le développement précède le filtrage des apostrophes. La conversion des emoji
 
 | Variante | Observations | Modifiés | Textes distincts | Vides | Vocabulaire |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `text_normalized` | 14 444 | 11 363 | 14 398 → 14 388 | 0 | 18 372 → 18 316 |
-| `text_removed` | 14 444 | 11 363 | 14 280 → 14 260 | 0 | 16 287 → 16 231 |
-| `text_replaced` | 14 444 | 11 363 | 14 289 → 14 272 | 0 | 16 290 → 16 234 |
+| `text_normalized` | 14 444 | 11 363 | 14 398 → 14 388 | 0 | 18 372 → 18 317 |
+| `text_removed` | 14 444 | 11 363 | 14 280 → 14 260 | 0 | 16 287 → 16 232 |
+| `text_replaced` | 14 444 | 11 363 | 14 289 → 14 272 | 0 | 16 290 → 16 235 |
 
 Le découpage commun respecte la casse et conserve les éléments techniques, les mots à apostrophe interne et les marqueurs descriptifs comme unités. Les autres signes non blancs sont comptés séparément. Cette convention est celle de l’analyse de la ponctuation. Elle diffère du comptage des emojis composés dans leur analyse spécifique.
 
@@ -627,4 +627,16 @@ Le découpage commun respecte la casse et conserve les éléments techniques, le
 
 Un conflit est nouveau si aucun texte source du groupe final ne présentait déjà plusieurs sentiments. Aucun nouveau conflit ne survient, mais les conflits antérieurs persistent. Sur le corpus testé, chaque fonction isolée et chaque essai combiné reproduisent les mêmes sorties à partir des entrées initiales. Un second passage sur les sorties ne change aucun texte. Les éléments techniques et les marqueurs descriptifs contrôlés restent intacts.
 
-La conversion descriptive reprend le dictionnaire de la simulation. Elle associe `<3` et `</3` au même marqueur `emoticon_heart`, ce qui efface leur différence avant le traitement de la ponctuation. La stabilité des résultats ne garantit donc pas la conservation de toutes les nuances. Aucune stratégie définitive n’est retenue.
+#### Distinction entre cœur et cœur brisé
+
+La conversion associe `<3` à `emoticon_heart` et `</3` à `emoticon_broken_heart`. La barre distingue les deux formes sans présumer du sentiment. Les répétitions du chiffre 3 restent acceptées. Un autre chiffre à la suite empêche une correspondance partielle dans un nombre.
+
+Le tableau compare les sorties combinées de l’ancien dictionnaire et du dictionnaire corrigé sur les mêmes observations. Une seule ligne par variante change de marqueur. Le nombre de textes modifiés par rapport à l’entrée segmentée reste de 11 363 sur 14 444.
+
+| Variante | Sorties modifiées | Vocabulaire avant → après | Textes distincts inchangés | Conflits inchangés | Observations conflictuelles inchangées |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `text_normalized` | 1 | 18 316 → 18 317 | 14 388 | 0 | 0 |
+| `text_removed` | 1 | 16 231 → 16 232 | 14 260 | 13 | 52 |
+| `text_replaced` | 1 | 16 234 → 16 235 | 14 272 | 12 | 49 |
+
+Pour la conversion descriptive seule sur la variante normalisée, le vocabulaire passe de 18 129 à 18 130 formes. Les 849 textes modifiés et les 14 397 textes distincts restent inchangés en nombre. Le développement des contractions et la ponctuation sélective préservent la distinction. Les essais répétés et le second passage sur les sorties ne montrent aucun écart.
