@@ -3,3 +3,4 @@ numpy==2.5.5
 matplotlib==3.11.2
 seaborn==0.13.2
 ipykernel==7.4.0
+emoji==2.16.0

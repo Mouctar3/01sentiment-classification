@@ -491,3 +491,55 @@ Un nouveau conflit réunit plusieurs sentiments sans provenir d’un groupe déj
 Le vocabulaire compte les formes distinctes en respectant la casse. Chaque élément technique et chaque mot à apostrophe interne forment un jeton. Les autres signes non blancs sont comptés séparément. Cette règle diffère de celle de l’analyse de la casse. Les symboles hors catégorie Unicode de ponctuation subsistent même après suppression générale.
 
 La suppression générale scinde des contractions comme `You're` en `You re`. Repérer les apostrophes droites ou courbes entre lettres permet de préserver ces formes, mais omet les possessifs à apostrophe finale. Les motifs d’émoticônes ne couvrent pas toutes les graphies possibles. L’absence de nouveaux conflits ne garantit ni la conservation du sens ni un gain de performance. Les trois stratégies restent expérimentales.
+
+### Analyse des emojis et émoticônes
+
+#### Répartition par sentiment
+
+Sur les 14 444 textes normalisés après segmentation des hashtags, avant conversion en minuscules ou retrait de ponctuation, 849 tweets (5,88 %) contiennent au moins un emoji ou une émoticône. Les deux premières lignes incluent les 17 tweets mixtes. Chaque pourcentage utilise l’effectif de sa colonne.
+
+| Indicateur | Ensemble (14 444) | Négatif (9 081) | Neutre (3 052) | Positif (2 311) |
+| --- | ---: | ---: | ---: | ---: |
+| Avec emoji | 488 (3,38 %) | 174 (1,92 %) | 127 (4,16 %) | 187 (8,09 %) |
+| Avec émoticône | 378 (2,62 %) | 127 (1,40 %) | 69 (2,26 %) | 182 (7,88 %) |
+| Les deux | 17 (0,12 %) | 3 (0,03 %) | 1 (0,03 %) | 13 (0,56 %) |
+| Aucun | 13 595 (94,12 %) | 8 783 (96,72 %) | 2 857 (93,61 %) | 1 955 (84,60 %) |
+| Uniquement ces signes | 0 (0 %) | 0 (0 %) | 0 (0 %) | 0 (0 %) |
+
+Les deux familles sont proportionnellement plus présentes dans les tweets positifs. Les effectifs mixtes sont trop faibles pour interpréter finement leurs différences par classe. Après exclusion des URL, de leurs fragments et des mentions, aucun tweet ne se compose exclusivement de signes reconnus et d’espaces. Ce critère strict exclut aussi les textes contenant un autre signe de ponctuation.
+
+#### Graphies les plus fréquentes
+
+La détection recense 987 occurrences d’emojis pour 123 graphies distinctes et 391 occurrences d’émoticônes pour 25 graphies. Les répétitions comptent ici. À fréquence égale, l’ordre de première apparition départage les formes.
+
+| Emoji | Occurrences | Émoticône | Occurrences |
+| --- | ---: | --- | ---: |
+| 🙏 | 125 | `:)` | 151 |
+| 😂 | 62 | `:(` | 89 |
+| ✈️ | 49 | `;)` | 42 |
+| 😭 | 44 | `:-)` | 27 |
+| 👍 | 42 | `:/` | 18 |
+| 😡 | 33 | `<3` | 15 |
+| 😢 | 32 | `;-)` | 9 |
+| 😊 | 31 | `:-(` | 9 |
+| 👏 | 28 | `:D` | 8 |
+| ❤️ | 24 | `:-/` | 5 |
+| 😉 | 20 | `:))` | 2 |
+| ✌️ | 19 | `:\|` | 2 |
+| 😩 | 18 | `:P` | 2 |
+| 😁 | 17 | `:-D` | 1 |
+| 😒 | 17 | `;p` | 1 |
+
+#### Simulation et limites
+
+| Stratégie | Modifiés | Distincts | Vides | Vocabulaire | Nouveaux conflits | Observations conflictuelles |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Conservation | 0 | 14 398 | 0 | 18 148 | 0 | 0 |
+| Suppression | 849 | 14 392 | 0 | 18 000 | 1 | 2 |
+| Description anglaise | 849 | 14 397 | 0 | 18 129 | 0 | 0 |
+
+Les trois stratégies conservent les 14 444 observations. Chaque URL, mention, emoji ou émoticône reconnu forme un jeton. Le reste est découpé en suites de caractères de mot et en signes non blancs isolés, sans changer la casse. Les marqueurs descriptifs utilisent des traits de soulignement pour rester des jetons entiers.
+
+Les liens et mentions sont isolés avant la détection pour éviter les faux positifs dans les protocoles et fragments. La bibliothèque `emoji` 2.16.0 repère les séquences Unicode et fournit leurs descriptions anglaises. Certaines graphies reconnues ont aussi un usage typographique. Les expressions régulières décrivent un répertoire limité d’émoticônes et peuvent confondre ponctuation et visages.
+
+La suppression rend identiques deux textes de sentiments différents. La description regroupe certaines graphies sans créer de conflit dans cet échantillon. Les marqueurs décrivent la forme sans attribuer de sentiment. Ils ne restituent pas nécessairement l’intention ou l’ironie et leur effet sur la classification reste à mesurer.
