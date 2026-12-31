@@ -376,3 +376,64 @@ Sur les 14 444 tweets, la fonction reproduit la simulation ligne par ligne pour 
 Sur `text_normalized`, le retrait du # modifie 2 349 tweets. Parmi eux, 580 contiennent les 659 occurrences où la fonction insère au moins un espace. Les tweets et les occurrences correspondent exactement à ceux repérés lors de la simulation.
 
 Dans chacune des deux autres variantes, deux textes auparavant distincts deviennent identiques sans réunir de sentiments divergents. Sur les trois variantes, une nouvelle exécution sur les entrées reproduit les mêmes résultats et un second passage sur les sorties les laisse inchangées.
+
+### Analyse de la casse
+
+Les trois variantes proviennent de la segmentation des hashtags. Une conversion préalable en minuscules aurait effacé les transitions utilisées pour séparer les mots.
+
+#### Majuscules dans la variante normalisée et segmentée
+
+Après exclusion des liens, des mentions et des marqueurs techniques `URL` et `MENTION`, les 14 444 tweets contiennent tous au moins deux lettres ayant une casse. Le premier taux mesure la présence d’un mot entièrement en majuscules d’au moins deux lettres parmi les tweets du sentiment indiqué. Le second mesure la part des tweets entièrement en majuscules parmi les tweets admissibles du même groupe.
+
+| Sentiment | Tweets | Avec un mot en majuscules | Admissibles | Entièrement en majuscules |
+| --- | ---: | ---: | ---: | ---: |
+| Négatif | 9 081 | 2 365 (26,04 %) | 9 081 | 19 (0,21 %) |
+| Neutre | 3 052 | 898 (29,42 %) | 3 052 | 15 (0,49 %) |
+| Positif | 2 311 | 596 (25,79 %) | 2 311 | 24 (1,04 %) |
+| Ensemble | 14 444 | 3 859 (26,72 %) | 14 444 | 58 (0,40 %) |
+
+Les 15 mots les plus fréquents parmi les 6 360 occurrences en majuscules sont présentés ci-dessous. Les pourcentages portent sur les occurrences, répétitions comprises.
+
+| Mot | Occurrences | Part |
+| --- | ---: | ---: |
+| DM | 241 | 3,79 % |
+| AA | 191 | 3,00 % |
+| JFK | 172 | 2,70 % |
+| US | 144 | 2,26 % |
+| DFW | 132 | 2,08 % |
+| LAX | 127 | 2,00 % |
+| SFO | 110 | 1,73 % |
+| ORD | 109 | 1,71 % |
+| PHL | 104 | 1,64 % |
+| DCA | 98 | 1,54 % |
+| RT | 94 | 1,48 % |
+| CLT | 84 | 1,32 % |
+| BOS | 83 | 1,31 % |
+| EWR | 83 | 1,31 % |
+| NYC | 69 | 1,08 % |
+
+La présence de sigles et de codes d’aéroports limite l’interprétation des majuscules comme signe d’insistance. Les tweets entièrement en majuscules sont rares, même dans la classe positive où leur proportion est la plus élevée.
+
+#### Simulation de la conversion en minuscules
+
+Les séries temporaires conservent les liens avec leurs fragments, les mentions et les marqueurs techniques. Chaque élément protégé compte pour un jeton. Ailleurs, la même règle sensible à la casse extrait les suites de lettres, chiffres et traits de soulignement avant et après conversion. La réduction correspond au nombre de jetons distincts perdus divisé par la taille initiale du vocabulaire.
+
+Chaque variante conserve ses 14 444 observations et ne compte aucun texte vide avant ou après conversion. Les flèches indiquent le passage de la variante segmentée à sa simulation.
+
+| Variante | Textes modifiés | Vocabulaire | Réduction | Textes distincts |
+| --- | ---: | ---: | ---: | ---: |
+| `text_normalized` | 12 402 | 17 958 → 15 001 | 16,47 % | 14 398 → 14 387 |
+| `text_removed` | 12 402 | 15 873 → 12 916 | 18,63 % | 14 280 → 14 261 |
+| `text_replaced` | 12 402 | 15 876 → 12 919 | 18,63 % | 14 289 → 14 270 |
+
+Un conflit correspond à un texte associé à plusieurs sentiments. Pour chaque variante, un groupe final conflictuel est nouveau si aucun de ses textes sources ne présentait déjà de conflit.
+
+| Variante | Conflits avant → après | Nouveaux conflits | Observations de ces nouveaux conflits | Observations devenues conflictuelles au total |
+| --- | ---: | ---: | ---: | ---: |
+| `text_normalized` | 0 → 2 | 2 | 4 | 4 |
+| `text_removed` | 13 → 14 | 2 | 4 | 7 |
+| `text_replaced` | 12 → 14 | 3 | 7 | 8 |
+
+Des conflits existants peuvent fusionner. La variation nette de leur nombre sous-estime alors les nouveaux conflits. Dans `text_removed`, quatre observations forment deux nouveaux conflits et trois autres rejoignent des groupes déjà conflictuels.
+
+La réduction du vocabulaire dépend de la tokenisation retenue. Elle ne permet pas de conclure à un gain de performance pour la classification. La conversion efface aussi des distinctions de sens ou d’emphase possibles. Elle reste au stade de la simulation.
