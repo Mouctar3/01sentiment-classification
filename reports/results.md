@@ -449,3 +449,45 @@ La fonction facultative `convertir_minuscules()` reproduit la simulation ligne p
 | `text_replaced` | 12 919 | 14 270 | 14 | 0 |
 
 Les URL et leurs fragments, les mentions et les marqueurs techniques restent identiques. Des tests complémentaires vérifient la conservation des valeurs manquantes et des séparateurs. Sur les trois variantes, une nouvelle exécution reproduit les résultats et un second passage sur les sorties ne les modifie plus. Les séries segmentées et toutes les colonnes de `df_prep` restent intactes.
+
+### Analyse de la ponctuation
+
+#### Fréquences par sentiment
+
+Sur les textes normalisés après segmentation des hashtags, chaque tweet compte au plus une fois par indicateur. Les URL, leurs fragments, les mentions et les marqueurs techniques sont exclus des mesures. Les pourcentages utilisent l’effectif de chaque colonne. Les indicateurs se recoupent, par exemple `!!` compte aussi pour `!`.
+
+| Indicateur | Ensemble (14 444) | Négatif (9 081) | Neutre (3 052) | Positif (2 311) |
+| --- | ---: | ---: | ---: | ---: |
+| Exclamation | 3 180 (22,02 %) | 1 549 (17,06 %) | 442 (14,48 %) | 1 189 (51,45 %) |
+| Interrogation | 3 638 (25,19 %) | 2 354 (25,92 %) | 1 183 (38,76 %) | 101 (4,37 %) |
+| Suspension (au moins trois points ou …) | 954 (6,60 %) | 679 (7,48 %) | 169 (5,54 %) | 106 (4,59 %) |
+| Exclamation répétée | 597 (4,13 %) | 327 (3,60 %) | 69 (2,26 %) | 201 (8,70 %) |
+| Interrogation répétée | 280 (1,94 %) | 221 (2,43 %) | 54 (1,77 %) | 5 (0,22 %) |
+| Combinaison !? ou ?! | 207 (1,43 %) | 166 (1,83 %) | 34 (1,11 %) | 7 (0,30 %) |
+| Apostrophe entre lettres | 4 524 (31,32 %) | 3 290 (36,23 %) | 764 (25,03 %) | 470 (20,34 %) |
+
+Les exclamations apparaissent dans plus de la moitié des tweets positifs. Les interrogations sont proportionnellement plus fréquentes dans la classe neutre, même si la classe négative en compte davantage en valeur absolue. Ces associations ne suffisent pas à prédire le sentiment d’un tweet.
+
+#### Simulation à casse constante
+
+Chaque stratégie conserve les 14 444 observations de chaque variante segmentée et ne produit aucun texte vide. Les liens, mentions et marqueurs restent intacts. La suppression générale remplace les caractères de ponctuation Unicode par des espaces pour éviter de fusionner les mots. Le traitement sélectif préserve en plus les signes expressifs étudiés, les apostrophes internes, les émoticônes reconnues et les séquences emoji protégées.
+
+| Variante | Stratégie | Modifiés | Distincts avant → après | Vocabulaire | Nouveaux conflits | Observations concernées |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `text_normalized` | Conservation | 0 | 14 398 → 14 398 | 18 372 | 0 | 0 |
+| `text_normalized` | Suppression générale | 13 305 | 14 398 → 14 360 | 18 091 | 7 | 26 |
+| `text_normalized` | Sélectif | 10 729 | 14 398 → 14 389 | 18 353 | 0 | 0 |
+| `text_removed` | Conservation | 0 | 14 280 → 14 280 | 16 287 | 0 | 0 |
+| `text_removed` | Suppression générale | 13 305 | 14 280 → 14 224 | 16 006 | 7 | 24 |
+| `text_removed` | Sélectif | 10 729 | 14 280 → 14 261 | 16 268 | 0 | 0 |
+| `text_replaced` | Conservation | 0 | 14 289 → 14 289 | 16 290 | 0 | 0 |
+| `text_replaced` | Suppression générale | 13 305 | 14 289 → 14 237 | 16 009 | 7 | 23 |
+| `text_replaced` | Sélectif | 10 729 | 14 289 → 14 273 | 16 271 | 0 | 0 |
+
+Un nouveau conflit réunit plusieurs sentiments sans provenir d’un groupe déjà conflictuel dans la variante de départ. La dernière colonne compte toutes les observations de ces nouveaux groupes. La suppression générale crée sept nouveaux conflits par variante. Le traitement sélectif réduit aussi le nombre de textes distincts, sans créer de nouveau conflit selon ce critère.
+
+#### Limites de la simulation
+
+Le vocabulaire compte les formes distinctes en respectant la casse. Chaque élément technique et chaque mot à apostrophe interne forment un jeton. Les autres signes non blancs sont comptés séparément. Cette règle diffère de celle de l’analyse de la casse. Les symboles hors catégorie Unicode de ponctuation subsistent même après suppression générale.
+
+La suppression générale scinde des contractions comme `You're` en `You re`. Repérer les apostrophes droites ou courbes entre lettres permet de préserver ces formes, mais omet les possessifs à apostrophe finale. Les motifs d’émoticônes ne couvrent pas toutes les graphies possibles. L’absence de nouveaux conflits ne garantit ni la conservation du sens ni un gain de performance. Les trois stratégies restent expérimentales.
