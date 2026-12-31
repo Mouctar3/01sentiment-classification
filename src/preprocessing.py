@@ -1,6 +1,8 @@
 import html
 import re
+import unicodedata
 
+import emoji
 import pandas as pd
 
 
@@ -134,7 +136,7 @@ def segmenter_hashtags(texte):
 # Reconnaître le lien entier avant les mentions protège son chemin et son
 # fragment. Seule la branche URL ignore la casse : les marqueurs techniques
 # doivent être des mots autonomes écrits exactement en capitales.
-_PROTECTION_CASSE = re.compile(
+_ELEMENTS_TECHNIQUES = re.compile(
     rf"(?ai:{MOTIF_URL.pattern})|{MOTIF_MENTION.pattern}|\b(?:MENTION|URL)\b"
 )
 
@@ -148,13 +150,144 @@ def convertir_minuscules(texte):
     if pd.isna(texte):
         return texte
 
-    # Recopier les éléments protégés à l'identique, sans découper sur les
-    # espaces : les séparateurs, retours à la ligne et signes restent en place.
+    return _hors_motif(texte, _ELEMENTS_TECHNIQUES, str.lower)
+
+
+def _hors_motif(texte, motif, transformer):
+    """Transformer les intervalles libres en recopiant les correspondances intactes."""
     morceaux = []
     debut = 0
-    for element in _PROTECTION_CASSE.finditer(texte):
-        morceaux.append(texte[debut:element.start()].lower())
+    for element in motif.finditer(texte):
+        morceaux.append(transformer(texte[debut:element.start()]))
         morceaux.append(element.group())
         debut = element.end()
-    morceaux.append(texte[debut:].lower())
+    morceaux.append(transformer(texte[debut:]))
     return "".join(morceaux)
+
+
+# Développer avant de toucher à la ponctuation : l’apostrophe identifie
+# l’auxiliaire contracté. Une simple coupure donnerait « wo » pour « won't ».
+_DEVELOPPEMENTS = {
+    "don't": "do not", "doesn't": "does not", "didn't": "did not",
+    "can't": "can not", "couldn't": "could not", "won't": "will not",
+    "wouldn't": "would not", "shouldn't": "should not", "shan't": "shall not",
+    "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not",
+    "haven't": "have not", "hasn't": "has not", "hadn't": "had not",
+    "mustn't": "must not", "needn't": "need not", "mightn't": "might not",
+    "oughtn't": "ought not", "daren't": "dare not", "ain't": None,
+}
+# Les frontières Unicode excluent les sous-chaînes de mots plus longs.
+# Seules les deux graphies de l’apostrophe sont rendues interchangeables.
+_FORMES_CONTRACTEES = "|".join(
+    re.escape(forme).replace("'", "['’]") for forme in _DEVELOPPEMENTS
+)
+_CONTRACTION = re.compile(rf"\b(?:{_FORMES_CONTRACTEES})\b", re.IGNORECASE)
+
+
+def developper_contractions(texte):
+    """Développer les contractions négatives anglaises hors éléments techniques.
+
+    Paramètre : texte, chaîne ou valeur manquante.
+    Retour : chaîne développée ou valeur manquante initiale.
+    Limites : le dictionnaire laisse « ain't » intact faute de contexte.
+    Seules les capitales et la majuscule initiale sont reproduites.
+    """
+    if pd.isna(texte):
+        return texte
+
+    def developper(motif):
+        forme = motif.group()
+        remplacement = _DEVELOPPEMENTS.get(forme.lower().replace("’", "'"))
+        if remplacement is None:
+            return forme
+        if forme.isupper():
+            return remplacement.upper()
+        return remplacement.capitalize() if forme[0].isupper() else remplacement
+
+    return _hors_motif(texte, _ELEMENTS_TECHNIQUES, lambda t: _CONTRACTION.sub(developper, t))
+
+
+# Le nom du groupe reconnu décrit la forme du visage, sans prédire le sentiment.
+_FORMES_VISAGES = {
+    "curved_up": r"[:=]-?\)+",
+    "curved_down": r"[:=]-?\(+",
+    "wink": r";-?[\)D]+",
+    "open_grin": r"[:=]-?D+(?!\w)|(?<!\w)[xX]D+(?!\w)",
+    "tongue": r"[:;=]-?[pP]+(?!\w)",
+    "open_mouth": r"[:=]-?[oO](?!\w)",
+    "diagonal_mouth": r":-?/(?![/\w])|:-?\\(?!\w)",
+    "straight_mouth": r":-?\|",
+    "tear": r":['’]-?[()]",
+    "star_mouth": r":-?\*+",
+    "heart": r"</?3+(?!\d)",
+    "raised_eyes": r"\^_+\^",
+    "tear_eyes": r"(?<!\w)[Tt]_[Tt](?!\w)",
+}
+_VISAGES = re.compile("|".join(
+    f"(?P<{nom}>{motif})" for nom, motif in _FORMES_VISAGES.items()
+))
+_MARQUEUR = r"\b(?:emoji|emoticon)_\w+"
+_PROTEGES = re.compile(rf"{_ELEMENTS_TECHNIQUES.pattern}|{_MARQUEUR}")
+
+
+def convertir_emojis(texte):
+    """Décrire les emojis et émoticônes sans leur attribuer de sentiment.
+
+    Paramètre : texte, chaîne ou valeur manquante.
+    Retour : chaîne avec marqueurs anglais séparés, ou valeur manquante initiale.
+    Limites : le répertoire de visages est partiel. Cette conversion facultative
+    peut regrouper des graphies différentes et uniformise alors les espaces.
+    """
+    if pd.isna(texte):
+        return texte
+
+    def convertir_visages(fragment):
+        return _VISAGES.sub(lambda m: f" emoticon_{m.lastgroup} ", fragment)
+
+    def convertir_fragment(fragment):
+        # Les positions Unicode évitent de découper les séquences composées.
+        # Ne chercher les visages que dans le texte entre deux emojis.
+        morceaux = []
+        debut = 0
+        for occurrence in emoji.emoji_list(fragment):
+            morceaux.append(convertir_visages(fragment[debut:occurrence["match_start"]]))
+            nom = emoji.demojize(occurrence["emoji"], language="en").strip(":")
+            morceaux.append(" emoji_" + re.sub(r"\W+", "_", nom) + " ")
+            debut = occurrence["match_end"]
+        morceaux.append(convertir_visages(fragment[debut:]))
+        return "".join(morceaux)
+
+    resultat = _hors_motif(texte, _PROTEGES, convertir_fragment)
+    return texte if resultat == texte else " ".join(resultat.split())
+
+
+# Réunir les deux répertoires protège aussi </3 : le filtre historique
+# seul retirait sa barre et séparait le cœur brisé en « < 3 ».
+_VISAGES_SELECTIFS = r"(?:[:;=8xX]['’]?-?[)(/\\DPpOo*|]+|<3|\^_+\^|[Tt]_[Tt])"
+_EMOJIS_PONCTUATION = r"(?:[#*0-9]\ufe0f?\u20e3|[‼⁉〰〽]\ufe0f?|[^\s]\ufe0f)"
+# Conserver les indices d’insistance et d’interrogation sans déduire leur polarité.
+_EXPRESSIFS = re.compile(
+    rf"{_EMOJIS_PONCTUATION}|{_VISAGES_SELECTIFS}|{_VISAGES.pattern}|"
+    r"(?<=[^\W\d_])['’](?=[^\W\d_])|\.{3,}|…|[!?]+"
+)
+
+
+def traiter_ponctuation(texte):
+    """Retirer la ponctuation Unicode hors formes expressives et protégées.
+
+    Paramètre : texte, chaîne ou valeur manquante.
+    Retour : chaîne aux espaces uniformisés ou valeur manquante initiale.
+    Limites : les apostrophes internes sont repérées entre lettres. Les symboles
+    hors ponctuation subsistent et les visages sont reconnus par heuristique.
+    """
+    if pd.isna(texte):
+        return texte
+
+    def separer(fragment):
+        # Un espace à la place du signe évite de fusionner deux mots voisins.
+        return "".join(" " if unicodedata.category(c).startswith("P") else c for c in fragment)
+
+    def filtrer(fragment):
+        return _hors_motif(fragment, _EXPRESSIFS, separer)
+
+    return " ".join(_hors_motif(texte, _PROTEGES, filtrer).split())

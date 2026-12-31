@@ -592,3 +592,39 @@ Le dictionnaire conserve les formes simples et les trois occurrences de « ain�
 #### Limites de l’interprétation
 
 Les négations sont plus fréquentes dans la classe négative, mais apparaissent aussi dans 267 tweets positifs. Une négation peut exprimer l’absence de problème et « not only » peut introduire une appréciation favorable. La construction « neither … nor » compte pour deux occurrences lexicales. Les graphies sans apostrophe ou absentes du dictionnaire peuvent échapper à la détection. Cette méthode ne détermine ni la portée de la négation ni le sentiment du tweet.
+
+### Validation des traitements textuels
+
+#### Contrôles indépendants
+
+Chaque fonction reçoit les mêmes 14 444 textes normalisés après segmentation des hashtags, sans conversion en minuscules. Les écarts sont comptés ligne par ligne par rapport aux sorties des simulations.
+
+| Traitement | Modifiés en simulation | Modifiés par la fonction | Sorties différentes |
+| --- | ---: | ---: | ---: |
+| Développement des contractions | 1 933 | 1 933 | 0 |
+| Description des emojis et émoticônes | 849 | 849 | 0 |
+| Ponctuation sélective | 10 729 | 10 728 | 1 |
+
+La simulation de ponctuation retirait la barre de `</3` et produisait `< 3` avec un espace. La fonction protège aussi les émoticônes reconnues lors de l’analyse suivante. Elle conserve donc le cœur brisé sur la seule ligne concernée. Les deux décomptes sont conservés pour rendre cet écart explicite.
+
+#### Essai combiné
+
+Le développement précède le filtrage des apostrophes. La conversion des emojis et émoticônes intervient ensuite, avant le traitement sélectif de la ponctuation. Les traits de soulignement des marqueurs descriptifs restent intacts. Pour chaque variante segmentée, les flèches comparent les valeurs avant et après les trois opérations.
+
+| Variante | Observations | Modifiés | Textes distincts | Vides | Vocabulaire |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `text_normalized` | 14 444 | 11 363 | 14 398 → 14 388 | 0 | 18 372 → 18 316 |
+| `text_removed` | 14 444 | 11 363 | 14 280 → 14 260 | 0 | 16 287 → 16 231 |
+| `text_replaced` | 14 444 | 11 363 | 14 289 → 14 272 | 0 | 16 290 → 16 234 |
+
+Le découpage commun respecte la casse et conserve les éléments techniques, les mots à apostrophe interne et les marqueurs descriptifs comme unités. Les autres signes non blancs sont comptés séparément. Cette convention est celle de l’analyse de la ponctuation. Elle diffère du comptage des emojis composés dans leur analyse spécifique.
+
+| Variante | Conflits avant → après | Nouveaux conflits | Observations des nouveaux conflits | Observations conflictuelles après |
+| --- | ---: | ---: | ---: | ---: |
+| `text_normalized` | 0 → 0 | 0 | 0 | 0 |
+| `text_removed` | 13 → 13 | 0 | 0 | 52 |
+| `text_replaced` | 12 → 12 | 0 | 0 | 49 |
+
+Un conflit est nouveau si aucun texte source du groupe final ne présentait déjà plusieurs sentiments. Aucun nouveau conflit ne survient, mais les conflits antérieurs persistent. Sur le corpus testé, chaque fonction isolée et chaque essai combiné reproduisent les mêmes sorties à partir des entrées initiales. Un second passage sur les sorties ne change aucun texte. Les éléments techniques et les marqueurs descriptifs contrôlés restent intacts.
+
+La conversion descriptive reprend le dictionnaire de la simulation. Elle associe `<3` et `</3` au même marqueur `emoticon_heart`, ce qui efface leur différence avant le traitement de la ponctuation. La stabilité des résultats ne garantit donc pas la conservation de toutes les nuances. Aucune stratégie définitive n’est retenue.
